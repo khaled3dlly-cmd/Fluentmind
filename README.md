@@ -1,0 +1,24 @@
+# FluentMind: Teacher Fluency (standalone web app)
+
+Think naturally. Speak confidently.
+
+A personal English speaking coach that runs as its own web app (add it to the iPhone home screen), outside claude.ai.
+
+- **Natural voice:** Cloudflare Workers AI (MeloTTS), on Cloudflare's free daily allowance. Each sentence is cached, so replays are instant.
+- **AI coach (Nada, feedback, lessons):** Google Gemini API on a free key that the owner adds as a secret.
+- **Microphone:** the browser's own speech recognition (Safari on iPhone, Chrome, Edge).
+- **Progress:** saved on the server (Cloudflare KV), protected by the owner's private app code.
+
+## Files
+- `public/index.html` is the app. It is built from the FluentMind page that ran inside Claude with `python3 tools/port.py <page.html>`.
+- `public/shim.js` gives the app the same building blocks it had inside Claude (AI, voice, mic, saving), backed by this server.
+- `worker/index.js` is the server: `/api/tts`, `/api/ai`, `/api/data`, `/api/check`.
+
+## Deploy (Cloudflare, free plan)
+1. Cloudflare dashboard → Workers & Pages → Create → Import a repository → choose this repository → Deploy.
+2. Open the worker → Settings → Variables and Secrets. Add two **Secrets**:
+   - `GEMINI_KEY`: a key from Google AI Studio (aistudio.google.com → Get API key).
+   - `APP_CODE`: a private code you choose. The app asks for it once on each device.
+3. Open the worker's URL, enter the code, and add it to the home screen.
+
+No keys or personal data are stored in this repository.
