@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#D0263A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="FluentMind"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script src="shim.js?v=2"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#D0263A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="FluentMind"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script src="shim.js?v=3"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>FluentMind: Teacher Fluency</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3900,7 +3900,7 @@ function celebrate(r) {
 /* ============ speaking composer ============ */
 function Composer(opt) {
   const mode = opt.mode || "take"; const target = opt.target || 0;
-  let finalText = "", partial = "", listening = false, typed = false, firstAt = null, startAt = 0, lastEv = 0, pauses = 0, spokenMs = 0, segStart = 0, timer = null, latency = null, busy = false;
+  let finalText = "", partial = "", listening = false, typed = false, firstAt = null, startAt = 0, lastEv = 0, pauses = 0, spokenMs = 0, segStart = 0, segEnd = 0, timer = null, latency = null, busy = false;
   const el = h("div", { class: "composer" });
   const ringC = 2 * Math.PI * 16;
   const ring = h("div", { class: "timer-ring", hidden: !target });
@@ -3963,9 +3963,10 @@ function Composer(opt) {
     onPartial: t => { partial = t; if (t) ev(); render(); },
     onFinal: t => { if (!finalText) t = t.replace(/^\s+/, ""); finalText += t; partial = ""; ev(); render(); },
     onState: (st, reason) => {
-      if (st === "listening") { listening = true; segStart = Date.now(); clearInterval(timer); timer = setInterval(tick, 250); }
+      if (st === "finishing") { segEnd = Date.now(); clearInterval(timer); }
+      if (st === "listening") { listening = true; segEnd = 0; segStart = Date.now(); clearInterval(timer); timer = setInterval(tick, 250); }
       if (st === "idle") {
-        if (listening && firstAt) spokenMs += Date.now() - Math.max(segStart, firstAt);
+        if (listening && firstAt) spokenMs += (segEnd || Date.now()) - Math.max(segStart, firstAt);
         listening = false; clearInterval(timer); tick(); partial = ""; render();
         if (reason === "not_granted") { toast("The microphone is switched off for this page. Allow it in Settings › Voice check › Open permissions. You can type for now.", "mic"); switchToTyping(); }
         else if (reason === "unavailable") { toast("This browser's microphone didn't send any words. Use “Speak your answer” and your keyboard's microphone instead.", "keyboard"); switchToTyping(); }
@@ -3994,7 +3995,7 @@ function Composer(opt) {
   const textNow = () => (typed ? ta.value : finalText).trim();
   function metrics() {
     const t = textNow(); const w = wordsIn(t); const dur = typed ? 0 : spokenMs / 1000;
-    return { words: w, durationSec: dur, wpm: !typed && dur > 5 ? Math.round(w / (dur / 60)) : null, latency: typed ? null : latency, pauses: typed ? null : pauses, typed, target };
+    return { words: w, durationSec: dur, wpm: !typed && dur > 5 ? Math.round(w / (dur / 60)) : null, latency: typed || window.FM_NO_LIVE_WORDS ? null : latency, pauses: typed || window.FM_NO_LIVE_WORDS ? null : pauses, typed, target };
   }
   function submit() {
     const t = textNow(); if (!t) { toast(mode === "turn" ? "Say or type something first." : "Say something first, even a few sentences.", "mic"); return; }

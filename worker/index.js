@@ -1,6 +1,7 @@
 /* FluentMind server (Cloudflare Worker, free plan).
    /api/tts   natural voice: Workers AI Deepgram Aura (free daily allowance), MP3 back. Every sentence is kept in KV, so it is paid for once.
-   /api/ai    the AI coach: Google Gemini (free key kept as the secret GEMINI_KEY, never sent to the page).
+   /api/stt   his recorded answer to words: Workers AI Whisper (same free allowance, about 47 of the 10,000 daily units a minute).
+   /api/ai    the AI coach: Workers AI Gemma, no key needed. If the secret GEMINI_KEY is added, Google Gemini answers first.
    /api/data  his progress, saved in KV under his private sync code (secret APP_CODE).
    Pages come from the ASSETS binding, or, when deployed without it, from this public repository at the commit in APP_SHA. */
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
@@ -28,27 +29,50 @@ async function tts(req, env, ctx) {
   return mp3(bytes);
 }
 
+/* his recorded answer (base64 in the body) -> the words he said, mistakes included */
+async function stt(req, env) {
+  const audio = await req.text(); if (audio.length < 500) return json({ error: "no audio" }, 400); if (audio.length > 12e6) return json({ error: "too long" }, 413);
+  try {
+    const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "en", vad_filter: true, condition_on_previous_text: false });
+    return json({ text: String((r && r.text) || "").trim() });
+  } catch (e) { const m = String(e && e.message || e); return json({ error: /\b4006\b|free allocation/i.test(m) ? "voice_limit" : m.slice(0, 200) }, 503); }
+}
+
 const textOf = c => typeof c === "string" ? c : Array.isArray(c) ? c.map(b => (b && b.text) || "").join("\n") : String(c ?? "");
 async function ai(req, env) {
-  if (!env.GEMINI_KEY) return json({ error: "The Gemini key isn't set yet." }, 503);
   const { system, messages, json: wantJson, tier } = await req.json();
-  const contents = [];
-  for (const m of messages || []) { const role = m.role === "assistant" ? "model" : "user", text = textOf(m.content);
-    const last = contents[contents.length - 1]; if (last && last.role === role) last.parts[0].text += "\n\n" + text; else contents.push({ role, parts: [{ text }] }); }
-  const body = { contents, generationConfig: Object.assign({ temperature: 0.7 }, wantJson ? { responseMimeType: "application/json" } : {}) };
+  const turns = [];
+  for (const m of messages || []) { const role = m.role === "assistant" ? "assistant" : "user", text = textOf(m.content);
+    const last = turns[turns.length - 1]; if (last && last.role === role) last.text += "\n\n" + text; else turns.push({ role, text }); }
+  let fail = null;
+  if (env.GEMINI_KEY) { const r = await gemini(env, system, turns, wantJson, tier); if (r.text) return json({ text: r.text }); fail = r; }
+  /* no Gemini key, or Gemini is busy: Gemma on Workers AI. It needs no key; a reply costs a few of the 10,000 daily units, far less than speaking it. */
+  try {
+    const r = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", Object.assign({
+      messages: [...(system ? [{ role: "system", content: String(system) }] : []), ...turns.map(t => ({ role: t.role, content: t.text }))],
+      max_tokens: tier === "quick" && !wantJson ? 1024 : 4096, temperature: 0.7, chat_template_kwargs: { enable_thinking: false },
+    }, wantJson ? { response_format: { type: "json_object" } } : {}));
+    const c = r && (r.choices ? r.choices[0].message.content : r.response), text = c && typeof c === "object" ? JSON.stringify(c) : String(c || "").trim();
+    if (text) return json({ text });
+    fail = fail || { status: 502, error: "empty answer" };
+  } catch (e) { const m = String(e && e.message || e); fail = fail || { status: /\b4006\b|free allocation/i.test(m) ? 429 : 502, error: m.slice(0, 300) }; }
+  return json({ error: fail.error }, fail.status);
+}
+async function gemini(env, system, turns, wantJson, tier) {
+  const body = { contents: turns.map(t => ({ role: t.role === "assistant" ? "model" : "user", parts: [{ text: t.text }] })), generationConfig: Object.assign({ temperature: 0.7 }, wantJson ? { responseMimeType: "application/json" } : {}) };
   if (system) body.systemInstruction = { parts: [{ text: String(system) }] };
   /* [model, thinking level]; the lighter model stands in when the first is busy, over its free limit or gone */
   const lite = ["gemini-3.5-flash-lite", "minimal"], tries = tier === "quick" ? [lite] : [["gemini-3.6-flash", "low"], lite];
   let status = 502, error = "AI error";
   for (const [model, thinkingLevel] of tries) {
     body.generationConfig.thinkingConfig = { thinkingLevel };
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_KEY }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok) return json({ text: (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.thought ? "" : p.text || "").join("") || "" });
-    status = r.status === 429 ? 429 : 502; error = (j.error && j.error.message) || error;
-    if (![404, 429, 500, 503].includes(r.status)) break;
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_KEY }, body: JSON.stringify(body) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (r && r.ok) return { text: (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.thought ? "" : p.text || "").join("") || "", status, error: "empty answer" };
+    status = r && r.status === 429 ? 429 : 502; error = (j.error && j.error.message) || error;
+    if (r && ![404, 429, 500, 503].includes(r.status)) break;
   }
-  return json({ error }, status);
+  return { status, error };
 }
 
 /* progress: one JSON value per document path (like "users/me/profile"), private behind his sync code */
@@ -87,9 +111,10 @@ export default {
   async fetch(req, env, ctx) {
     const p = new URL(req.url).pathname;
     try {
-      if (p === "/api/check") return json({ ai: !!env.GEMINI_KEY, code: !!env.APP_CODE, voice: !!env.AI, codeOk: codeOk(req, env) });
+      if (p === "/api/check") return json({ ai: !!(env.GEMINI_KEY || env.AI), code: !!env.APP_CODE, voice: !!env.AI, codeOk: codeOk(req, env) });
       if (p.startsWith("/api/") && !codeOk(req, env)) return json({ error: "wrong code" }, 401); /* only he can use his free voice, AI and progress */
       if (p === "/api/tts") return await tts(req, env, ctx);
+      if (p === "/api/stt" && req.method === "POST") return await stt(req, env);
       if (p === "/api/ai" && req.method === "POST") return await ai(req, env);
       if (p === "/api/data") return await data(req, env);
     } catch (e) { return json({ error: String(e && e.message || e) }, 500); }

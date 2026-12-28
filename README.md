@@ -5,8 +5,8 @@ Think naturally. Speak confidently.
 A personal English speaking coach that runs as its own web app (add it to the iPhone home screen), outside claude.ai.
 
 - **Natural voice:** Cloudflare Workers AI (Deepgram Aura, voice "asteria"), on Cloudflare's free daily allowance (about 7 minutes of new speech a day). Each sentence is stored, so repeats are free. When the allowance is used up, the phone's own voice takes over until 00:00 UTC.
-- **AI coach (Nada, feedback, lessons):** Google Gemini API on a free key that the owner adds as a secret.
-- **Microphone:** the browser's own speech recognition (Safari on iPhone, Chrome, Edge).
+- **AI coach (Nada, feedback, lessons):** Workers AI Gemma, no key needed. If a `GEMINI_KEY` secret is added, Google Gemini answers first and Gemma stands in.
+- **Microphone:** on iPhone the answer is recorded and written by Workers AI Whisper (Safari's own speech recognition can lock up after sound plays); Chrome and Edge use the browser's speech recognition.
 - **Progress:** saved on the server (Cloudflare KV), protected by the owner's private app code.
 
 ## Files
@@ -17,7 +17,7 @@ A personal English speaking coach that runs as its own web app (add it to the iP
 ## Deploy (Cloudflare, free plan)
 1. Cloudflare dashboard → Workers & Pages → Create → Import a repository → choose this repository → Deploy.
 2. Open the worker → Settings → Variables and Secrets. Add two **Secrets**:
-   - `GEMINI_KEY`: a key from Google AI Studio (aistudio.google.com → Get API key).
+   - `GEMINI_KEY` (optional): a key from Google AI Studio (aistudio.google.com → Get API key).
    - `APP_CODE`: a private code you choose. The app asks for it once on each device.
 3. Open the worker's URL, enter the code, and add it to the home screen.
 

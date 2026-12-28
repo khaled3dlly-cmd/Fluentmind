@@ -1,7 +1,7 @@
 /* FluentMind standalone: gives the app the same building blocks it had inside Claude, from our own free server.
-   claude.use("sample")    -> the AI coach (/api/ai, Google Gemini)
+   claude.use("sample")    -> the AI coach (/api/ai)
    claude.use("tts")       -> natural voice (/api/tts, Cloudflare Workers AI, Deepgram Aura), played through Web Audio
-   claude.use("dictation") -> the browser's own speech recognition (Safari on iPhone, Chrome, Edge)
+   claude.use("dictation") -> iPhone/iPad: records the answer and turns it into words on our server (/api/stt); Chrome, Edge: the browser's own speech recognition
    claude.use("db"/"user") -> progress saved on the server under his private sync code (/api/data) */
 (() => {
   const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -32,16 +32,20 @@
 
   /* ---------- natural voice ---------- */
   let ctx = null; const audio = () => { if (!ctx) { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {} ctx = new (window.AudioContext || window.webkitAudioContext)(); } if (ctx.state !== "running") ctx.resume().catch(() => {}); return ctx; };
-  const unlock = () => { try { const c = audio(), b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch {} };
+  let recording = false; /* while the iPhone microphone is open, nothing may start or resume sound */
+  const unlock = () => { if (recording) return; try { const c = audio(), b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch {} };
   ["touchend", "pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, unlock, { capture: true }));
   const clip = new Map(); /* sentence -> Promise<AudioBuffer>, so a replay is instant */
+  const notice = text => {
+    document.getElementById("fm-notice")?.remove();
+    const d = document.createElement("div"); d.id = "fm-notice"; d.setAttribute("role", "status"); d.style.cssText = "position:fixed;left:16px;right:16px;bottom:96px;z-index:99998;max-width:460px;margin:auto;padding:12px 16px;border-radius:12px;background:#2a1215;color:#fff;font:15px/1.45 -apple-system,system-ui,sans-serif";
+    d.textContent = text; document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
+  };
   /* the free natural voice is used up for today: say so once, and let the app read with the phone's voice until it resets (00:00 UTC) */
   let outUntil = 0;
   const voiceOut = () => {
     if (Date.now() < outUntil) return; outUntil = new Date().setUTCHours(24, 0, 0, 0);
-    const d = document.createElement("div"); d.setAttribute("role", "status"); d.style.cssText = "position:fixed;left:16px;right:16px;bottom:96px;z-index:99998;max-width:460px;margin:auto;padding:12px 16px;border-radius:12px;background:#2a1215;color:#fff;font:15px/1.45 -apple-system,system-ui,sans-serif";
-    d.textContent = "Today's free natural voice is used up. New sentences use your phone's voice until " + new Date(outUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".";
-    document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
+    notice("Today's free natural voice is used up. New sentences use your phone's voice until " + new Date(outUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".");
   };
   const fetchClip = text => {
     if (!clip.has(text)) { const p = fetch("/api/tts?t=" + encodeURIComponent(text), { headers: { "x-code": code() } }).then(async r => { if (!r.ok) { const j = await r.json().catch(() => ({})); if (j.error === "voice_limit") voiceOut(); throw { code: "upstream_error" }; } return r.arrayBuffer(); })
@@ -82,9 +86,71 @@
     onState(f) { stateL.add(f); return () => stateL.delete(f); }, onLine(f) { lineL.add(f); return () => lineL.delete(f); }, onPosition() { return () => {}; },
   };
 
-  /* ---------- microphone: the browser's own speech recognition ---------- */
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const dictation = SR ? (() => {
+  /* ---------- microphone ---------- */
+  const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  /* a page opened inside another iPhone app (not Safari, not the home-screen icon): leave its microphone alone */
+  const inApp = iOS && !navigator.standalone && !/Safari\//.test(navigator.userAgent);
+  const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
+  const within = (p, ms, code) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no({ code }), ms); })]).finally(() => clearTimeout(t)); };
+
+  /* iPhone/iPad: Safari's speech recognition can lock up after the page has played sound (a WebKit bug), so it is never used there.
+     The answer is recorded, and the server writes the words. Every wait has a time limit, so the screen always comes back. */
+  const recorderDictation = () => {
+    const L = { p: new Set(), f: new Set(), s: new Set() }, on = k => f => (L[k].add(f), () => L[k].delete(f));
+    const say = (k, v) => L[k].forEach(f => { try { f(v); } catch {} });
+    const MAX = 6 * 60e3; let cur = null;
+    const release = r => { clearTimeout(r.max); try { r.stream.getTracks().forEach(t => t.stop()); } catch {} recording = false; session("playback"); try { ctx && ctx.resume().catch(() => {}); } catch {} };
+    const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = no; f.readAsDataURL(blob); });
+    async function start() {
+      if (cur) return; const r = cur = { chunks: [] }; let late = false;
+      try { tts.stop(); } catch {}
+      recording = true; say("s", { state: "starting" });
+      try { ctx && ctx.suspend().catch(() => {}); } catch {} session("play-and-record");
+      try {
+        const ask = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        ask.then(st => { if (late) st.getTracks().forEach(t => t.stop()); }, () => {});
+        r.stream = await within(ask, 20000, "unavailable");
+        const type = ["audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t));
+        r.rec = new MediaRecorder(r.stream, Object.assign({ audioBitsPerSecond: 32000 }, type ? { mimeType: type } : {}));
+        r.done = new Promise(ok => { r.rec.onstop = ok; r.rec.onerror = ok; });
+        r.rec.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
+        r.rec.start(); r.at = Date.now();
+      } catch (e) {
+        late = true; release(r); cur = null; const no = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+        say("s", { state: "idle" }); throw { code: no ? "not_granted" : "unavailable", message: String((e && (e.name || e.code)) || e) };
+      }
+      r.stream.getTracks().forEach(t => { t.onended = () => stop(); }); r.max = setTimeout(() => stop(), MAX);
+      say("s", { state: "listening" }); say("p", { text: "I'm listening. Tap the button when you finish." });
+    }
+    function stop() {
+      const r = cur; if (!r || !r.rec) return Promise.resolve(); if (r.ending) return r.ending;
+      return r.ending = (async () => {
+        say("s", { state: "finishing" }); let reason = "stopped";
+        try {
+          try { r.rec.state !== "inactive" && r.rec.stop(); } catch {}
+          await within(r.done, 4000, "stuck").catch(() => {}); release(r);
+          const blob = new Blob(r.chunks, { type: r.rec.mimeType });
+          if (blob.size < 500 || Date.now() - r.at < 500) notice("That was too short to hear. Tap the microphone, speak, then tap it again.");
+          else {
+            const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+            const j = await api("/api/stt", { method: "POST", body: await b64(blob), signal: ctl.signal, headers: { "content-type": "text/plain" } }).finally(() => clearTimeout(t));
+            const text = String(j.text || "").trim();
+            if (text) say("f", { text: " " + text }); else notice("I couldn't hear any words. Move a little closer to the phone and try again.");
+          }
+        } catch (e) {
+          if (e && e.message === "voice_limit") { reason = "unavailable"; notice("Today's free microphone time is used up. Use the microphone on your iPhone keyboard for now."); }
+          else notice(e && e.code === "not_granted" ? "Your app code wasn't accepted. Close FluentMind and open it again." : "Your answer didn't reach the server. Check your internet and try again.");
+        } finally { release(r); cur = null; say("s", { state: "idle", reason }); }
+      })();
+    }
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+    return { onPartial: on("p"), onFinal: on("f"), onState: on("s"), start, stop };
+  };
+  const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const SR = !iOS && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  window.FM_NO_LIVE_WORDS = iOS;
+  if (inApp) { const tell = () => notice("To use the microphone, open this page in Safari."); if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tell); else tell(); }
+  const dictation = inApp ? null : iOS ? (canRecord ? recorderDictation() : null) : SR ? (() => {
     const L = { p: new Set(), f: new Set(), s: new Set() }; let rec = null, stopRes = null, stopping = false;
     const emitD = (k, v) => L[k].forEach(f => { try { f(v); } catch {} });
     return {
