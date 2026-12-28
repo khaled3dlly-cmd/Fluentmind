@@ -26,6 +26,10 @@ for a, b in [('provider: "Claude voice (claude.ai)"', 'provider: "Natural voice 
              ('latency: typed ? null : latency, pauses: typed ? null : pauses,', 'latency: typed || window.FM_NO_LIVE_WORDS ? null : latency, pauses: typed || window.FM_NO_LIVE_WORDS ? null : pauses,')]:
     if a in rest: rest = rest.replace(a, b)
     else: print("note: not found:", a[:50])
+# the simple home screen, just before the app starts
+BOOT = "/* ============ boot ============ */"
+assert rest.count(BOOT) == 1
+rest = rest.replace(BOOT, pathlib.Path("src/home.js").read_text(encoding="utf-8") + BOOT)
 out = head + "\n" + rest
 out = re.sub(r"(\s*</body></html>)+\s*$", "\n</body></html>\n", out)
 pathlib.Path("public/index.html").write_text(out, encoding="utf-8")

@@ -22,3 +22,6 @@ A personal English speaking coach that runs as its own web app (add it to the iP
 3. Open the worker's URL, enter the code, and add it to the home screen.
 
 No keys or personal data are stored in this repository.
+
+## Home screen
+`src/home.js` holds the simple home (today's five-step practice, Talk with Nada, More). After changing it run `python3 tools/home.py`, which puts it into `public/index.html`.
