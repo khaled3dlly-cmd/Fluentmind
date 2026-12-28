@@ -1,11 +1,14 @@
 /* FluentMind standalone: gives the app the same building blocks it had inside Claude, from our own free server.
    claude.use("sample")    -> the AI coach (/api/ai, Google Gemini)
-   claude.use("tts")       -> natural voice (/api/tts, Cloudflare MeloTTS), played through Web Audio
+   claude.use("tts")       -> natural voice (/api/tts, Cloudflare Workers AI, Deepgram Aura), played through Web Audio
    claude.use("dictation") -> the browser's own speech recognition (Safari on iPhone, Chrome, Edge)
    claude.use("db"/"user") -> progress saved on the server under his private sync code (/api/data) */
 (() => {
   const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   const code = () => ls.get("fm.syncCode") || "";
+  /* a private link (…/#code=xxxx) signs this device in; the code never reaches the server log and is removed from the address */
+  const linkCode = (location.hash.match(/^#code=([\w-]+)$/) || [])[1];
+  if (linkCode) { ls.set("fm.syncCode", linkCode); history.replaceState(null, "", location.pathname); }
   const api = async (path, opt = {}) => {
     const r = await fetch(path, Object.assign({}, opt, { headers: Object.assign({ "x-code": code(), "content-type": "application/json" }, opt.headers || {}) }));
     const j = await r.json().catch(() => ({}));
@@ -32,8 +35,16 @@
   const unlock = () => { try { const c = audio(), b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch {} };
   ["touchend", "pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, unlock, { capture: true }));
   const clip = new Map(); /* sentence -> Promise<AudioBuffer>, so a replay is instant */
+  /* the free natural voice is used up for today: say so once, and let the app read with the phone's voice until it resets (00:00 UTC) */
+  let outUntil = 0;
+  const voiceOut = () => {
+    if (Date.now() < outUntil) return; outUntil = new Date().setUTCHours(24, 0, 0, 0);
+    const d = document.createElement("div"); d.setAttribute("role", "status"); d.style.cssText = "position:fixed;left:16px;right:16px;bottom:96px;z-index:99998;max-width:460px;margin:auto;padding:12px 16px;border-radius:12px;background:#2a1215;color:#fff;font:15px/1.45 -apple-system,system-ui,sans-serif";
+    d.textContent = "Today's free natural voice is used up. New sentences use your phone's voice until " + new Date(outUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
+  };
   const fetchClip = text => {
-    if (!clip.has(text)) { const p = fetch("/api/tts?t=" + encodeURIComponent(text), { headers: { "x-code": code() } }).then(r => { if (!r.ok) throw { code: "upstream_error" }; return r.arrayBuffer(); })
+    if (!clip.has(text)) { const p = fetch("/api/tts?t=" + encodeURIComponent(text), { headers: { "x-code": code() } }).then(async r => { if (!r.ok) { const j = await r.json().catch(() => ({})); if (j.error === "voice_limit") voiceOut(); throw { code: "upstream_error" }; } return r.arrayBuffer(); })
       .then(b => new Promise((res, rej) => { const q = audio().decodeAudioData(b, res, rej); if (q && q.then) q.then(res, rej); }));
       p.catch(() => clip.delete(text)); clip.set(text, p); if (clip.size > 120) clip.delete(clip.keys().next().value); }
     return clip.get(text);
@@ -122,7 +133,7 @@
 #fm-gate input,#fm-gate textarea{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1.5px solid #ddd;border-radius:12px;margin:6px 0}
 #fm-gate textarea{height:90px;font-size:13px}#fm-gate button{width:100%;font:inherit;font-weight:600;padding:13px;border:0;border-radius:12px;background:#D0263A;color:#fff;margin-top:10px}
 #fm-gate button.sec{background:#fff;color:#D0263A;border:1.5px solid #D0263A}#fm-gate .err{color:#9B1C2C;font-size:14px;min-height:20px}#fm-gate details{margin-top:18px}#fm-gate summary{cursor:pointer;color:#D0263A;font-weight:600}</style>
-<div class="c"><h1>FluentMind</h1><p>Think naturally. Speak confidently.<br>Enter your private app code (the one you saved in Cloudflare as APP_CODE).</p>
+<div class="c"><h1>FluentMind</h1><p>Think naturally. Speak confidently.<br>Enter your private app code.</p>
 <input id="fm-code" type="password" autocomplete="current-password" placeholder="Your app code"><div class="err" id="fm-err"></div>
 <details><summary>Bring my progress from the old version</summary><p>In the old FluentMind inside Claude, open Settings and tap <b>Copy my progress</b>. Then paste it here.</p><textarea id="fm-imp" placeholder="Paste here"></textarea></details>
 <button id="fm-go">Start</button></div>`;

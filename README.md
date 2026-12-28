@@ -4,7 +4,7 @@ Think naturally. Speak confidently.
 
 A personal English speaking coach that runs as its own web app (add it to the iPhone home screen), outside claude.ai.
 
-- **Natural voice:** Cloudflare Workers AI (MeloTTS), on Cloudflare's free daily allowance. Each sentence is cached, so replays are instant.
+- **Natural voice:** Cloudflare Workers AI (Deepgram Aura, voice "asteria"), on Cloudflare's free daily allowance (about 7 minutes of new speech a day). Each sentence is stored, so repeats are free. When the allowance is used up, the phone's own voice takes over until 00:00 UTC.
 - **AI coach (Nada, feedback, lessons):** Google Gemini API on a free key that the owner adds as a secret.
 - **Microphone:** the browser's own speech recognition (Safari on iPhone, Chrome, Edge).
 - **Progress:** saved on the server (Cloudflare KV), protected by the owner's private app code.
