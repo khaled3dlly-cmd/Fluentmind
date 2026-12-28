@@ -1,6 +1,6 @@
 /* FluentMind standalone: gives the app the same building blocks it had inside Claude, from our own free server.
    claude.use("sample")    -> the AI coach (/api/ai)
-   claude.use("tts")       -> natural voice (/api/tts, Cloudflare Workers AI, Deepgram Aura), played through Web Audio
+   claude.use("tts")       -> natural voice (/api/tts, Cloudflare Workers AI, Deepgram Aura)
    claude.use("dictation") -> iPhone/iPad: records the answer and turns it into words on our server (/api/stt); Chrome, Edge: the browser's own speech recognition
    claude.use("db"/"user") -> progress saved on the server under his private sync code (/api/data) */
 (() => {
@@ -30,12 +30,23 @@
   };
   sample.limits = async () => ({ images: false });
 
-  /* ---------- natural voice ---------- */
-  let ctx = null; const audio = () => { if (!ctx) { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {} ctx = new (window.AudioContext || window.webkitAudioContext)(); } if (ctx.state !== "running") ctx.resume().catch(() => {}); return ctx; };
-  let recording = false; /* while the iPhone microphone is open, nothing may start or resume sound */
-  const unlock = () => { if (recording) return; try { const c = audio(), b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch {} };
-  ["touchend", "pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, unlock, { capture: true }));
-  const clip = new Map(); /* sentence -> Promise<AudioBuffer>, so a replay is instant */
+  /* ---------- technical log: what the voice and the microphone did on this device (never his words), so a fault can be traced ---------- */
+  const logs = []; let logT = 0;
+  const log = m => { logs.push(new Date().toISOString().slice(11, 23) + " " + m); if (logs.length > 60) logs.shift(); clearTimeout(logT);
+    logT = setTimeout(() => { if (code()) api("/api/data?doc=diag/voice", { method: "PUT", body: JSON.stringify({ at: new Date().toISOString(), v: 4, ua: navigator.userAgent, homeScreen: !!navigator.standalone, logs }) }).catch(() => {}); }, 2500); };
+
+  /* ---------- natural voice: one <audio> element, the way the voice test page played on his iPhone.
+     (Web Audio stays silent there with the ring switch off, or when iOS has interrupted it.) ---------- */
+  const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
+  const el = new Audio(); el.preload = "auto"; el.setAttribute("playsinline", ""); session("playback");
+  const quiet = (() => { const n = 800, d = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, x) => [...x].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([d.buffer], { type: "audio/wav" })); })();
+  let recording = false; /* while the iPhone microphone is open, nothing may start sound */
+  let primed = false, speaking = false;
+  /* iPhone lets the element play later on its own once it has played inside a tap */
+  const prime = () => { if (recording || speaking) return; el.onended = el.onerror = el.onplaying = null; el.src = quiet; const p = el.play(); p && p.then(() => { if (!primed) log("voice unlocked"); primed = true; }, () => {}); };
+  ["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!primed) prime(); }, { capture: true }));
   const notice = text => {
     document.getElementById("fm-notice")?.remove();
     const d = document.createElement("div"); d.id = "fm-notice"; d.setAttribute("role", "status"); d.style.cssText = "position:fixed;left:16px;right:16px;bottom:96px;z-index:99998;max-width:460px;margin:auto;padding:12px 16px;border-radius:12px;background:#2a1215;color:#fff;font:15px/1.45 -apple-system,system-ui,sans-serif";
@@ -47,41 +58,57 @@
     if (Date.now() < outUntil) return; outUntil = new Date().setUTCHours(24, 0, 0, 0);
     notice("Today's free natural voice is used up. New sentences use your phone's voice until " + new Date(outUntil).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".");
   };
+  const clip = new Map(); /* sentence -> Promise<blob address>, so a replay is instant */
   const fetchClip = text => {
-    if (!clip.has(text)) { const p = fetch("/api/tts?t=" + encodeURIComponent(text), { headers: { "x-code": code() } }).then(async r => { if (!r.ok) { const j = await r.json().catch(() => ({})); if (j.error === "voice_limit") voiceOut(); throw { code: "upstream_error" }; } return r.arrayBuffer(); })
-      .then(b => new Promise((res, rej) => { const q = audio().decodeAudioData(b, res, rej); if (q && q.then) q.then(res, rej); }));
-      p.catch(() => clip.delete(text)); clip.set(text, p); if (clip.size > 120) clip.delete(clip.keys().next().value); }
+    if (!clip.has(text)) {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+      const p = fetch("/api/tts?t=" + encodeURIComponent(text), { headers: { "x-code": code() }, signal: ctl.signal })
+        .then(async r => { if (!r.ok) { const j = await r.json().catch(() => ({})); log("voice server " + r.status + " " + (j.error || "")); if (j.error === "voice_limit") voiceOut(); throw { code: "upstream_error" }; } return URL.createObjectURL(await r.blob()); })
+        .finally(() => clearTimeout(t));
+      p.catch(() => clip.delete(text)); clip.set(text, p);
+      if (clip.size > 120) { const k = clip.keys().next().value; clip.get(k).then(u => URL.revokeObjectURL(u), () => {}); clip.delete(k); } }
     return clip.get(text);
   };
   const split = t => (String(t).replace(/\s+/g, " ").trim().match(/[^.!?…]+(?:[.!?…]+["')\]]*|$)/g) || []).map(s => s.trim()).filter(Boolean)
     .reduce((a, s) => { if (a.length && (a[a.length - 1].length < 30 || s.length < 12)) a[a.length - 1] += " " + s; else a.push(s); return a; }, []);
-  const stateL = new Set(), lineL = new Set(); let rate = 1, gen = 0, srcs = [], rejectCur = null, state = "idle";
+  const stateL = new Set(), lineL = new Set(); let rate = 1, gen = 0, rejectCur = null, state = "idle";
   const emit = (st, reason) => { state = st; stateL.forEach(f => { try { f({ state: st, reason }); } catch {} }); };
+  /* plays one clip to its end; fails instead of waiting forever if the phone never starts it */
+  const playClip = (url, r, my, onStart) => new Promise((ok, no) => {
+    let started = false; const dog = setTimeout(() => { if (!started) end(no, { code: "upstream_error", message: "no start" }); }, 6000);
+    const end = (f, v) => { clearTimeout(dog); el.onended = el.onerror = el.onplaying = null; f(v); };
+    el.onplaying = () => { if (my !== gen) return; if (!started) { started = true; clearTimeout(dog); onStart(); } };
+    el.onended = () => end(ok); el.onerror = () => end(no, { code: "upstream_error", message: "media error " + (el.error && el.error.code) });
+    el.src = url; el.defaultPlaybackRate = el.playbackRate = Math.min(1.4, Math.max(0.75, r || 1));
+    const p = el.play(); p && p.catch(e => { if (my === gen) end(no, { code: e && e.name === "NotAllowedError" ? "no_gesture" : "upstream_error", message: String(e && e.name) }); });
+  });
   const tts = {
     async speak(textOrLines, opts = {}) {
-      tts.stop("replaced"); const my = ++gen;
+      tts.stop("replaced"); const my = ++gen, t0 = Date.now();
       const lines = Array.isArray(textOrLines) ? textOrLines : [{ text: textOrLines, rate: opts.rate }];
       const parts = lines.flatMap(l => split(l.text).map(s => ({ s, rate: l.rate || opts.rate || rate })));
       if (!parts.length) return;
-      parts.slice(0, 3).forEach(p => fetchClip(p.s));
+      if (!navigator.userActivation || navigator.userActivation.isActive) prime();
+      speaking = true; parts.slice(0, 2).forEach(p => fetchClip(p.s).catch(() => {}));
       return new Promise(async (resolve, reject) => {
-        rejectCur = reject; const c = audio(); let at = 0;
-        for (let i = 0; i < parts.length; i++) {
-          if (my !== gen) return;
-          if (parts[i + 2]) fetchClip(parts[i + 2].s);
-          let buf; try { buf = await fetchClip(parts[i].s); } catch (e) { if (my === gen) { emit("idle", "upstream_error"); rejectCur = null; reject({ code: "upstream_error" }); } return; }
-          if (my !== gen) return;
-          if (c.state !== "running") { try { await c.resume(); } catch {} }
-          const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = Math.min(1.4, Math.max(0.75, parts[i].rate || 1)); src.connect(c.destination);
-          at = Math.max(at, c.currentTime + 0.05); src.start(at); at += buf.duration / src.playbackRate.value; srcs.push(src);
-          if (i === 0) emit("speaking");
-          if (i === parts.length - 1) src.onended = () => { if (my !== gen) return; srcs = []; rejectCur = null; emit("idle", "completed"); resolve(); };
+        rejectCur = reject;
+        try {
+          for (let i = 0; i < parts.length; i++) {
+            if (parts[i + 1]) fetchClip(parts[i + 1].s).catch(() => {});
+            const url = await fetchClip(parts[i].s); if (my !== gen) return;
+            await playClip(url, parts[i].rate, my, () => { if (i === 0) { log("voice started after " + (Date.now() - t0) + " ms"); emit("speaking"); } }); if (my !== gen) return;
+          }
+          speaking = false; rejectCur = null; emit("idle", "completed"); resolve();
+        } catch (e) {
+          if (my !== gen) return; speaking = false; rejectCur = null; const c = (e && e.code) || "upstream_error"; log("voice failed: " + c + " " + ((e && (e.message || e.name)) || ""));
+          if (c === "no_gesture") { primed = false; notice("Your phone held the sound back. Tap the speaker next to the words to hear them."); }
+          emit("idle", "upstream_error"); reject({ code: typeof c === "string" ? c : "upstream_error", message: e && e.message });
         }
       });
     },
     add(lines) { return tts.speak(lines); },
-    stop(reason = "viewer_stopped") { gen++; srcs.forEach(s => { try { s.onended = null; s.stop(); } catch {} }); srcs = []; if (rejectCur) { const r = rejectCur; rejectCur = null; r({ code: "stopped" }); } if (state !== "idle") emit("idle", reason); },
-    pause() { try { ctx && ctx.suspend(); } catch {} }, resume() { try { ctx && ctx.resume(); } catch {} },
+    async stop(reason = "viewer_stopped") { gen++; if (speaking) { speaking = false; el.onended = el.onerror = el.onplaying = null; try { el.pause(); } catch {} } if (rejectCur) { const r = rejectCur; rejectCur = null; r({ code: "stopped" }); } if (state !== "idle") emit("idle", reason); },
+    pause() { try { el.pause(); } catch {} }, resume() { try { el.play().catch(() => {}); } catch {} },
     setRate(r) { rate = r || 1; },
     onState(f) { stateL.add(f); return () => stateL.delete(f); }, onLine(f) { lineL.add(f); return () => lineL.delete(f); }, onPosition() { return () => {}; },
   };
@@ -90,7 +117,6 @@
   const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   /* a page opened inside another iPhone app (not Safari, not the home-screen icon): leave its microphone alone */
   const inApp = iOS && !navigator.standalone && !/Safari\//.test(navigator.userAgent);
-  const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
   const within = (p, ms, code) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no({ code }), ms); })]).finally(() => clearTimeout(t)); };
 
   /* iPhone/iPad: Safari's speech recognition can lock up after the page has played sound (a WebKit bug), so it is never used there.
@@ -99,13 +125,13 @@
     const L = { p: new Set(), f: new Set(), s: new Set() }, on = k => f => (L[k].add(f), () => L[k].delete(f));
     const say = (k, v) => L[k].forEach(f => { try { f(v); } catch {} });
     const MAX = 6 * 60e3; let cur = null;
-    const release = r => { clearTimeout(r.max); try { r.stream.getTracks().forEach(t => t.stop()); } catch {} recording = false; session("playback"); try { ctx && ctx.resume().catch(() => {}); } catch {} };
+    const release = r => { clearTimeout(r.max); try { r.stream.getTracks().forEach(t => t.stop()); } catch {} recording = false; session("playback"); };
     const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = no; f.readAsDataURL(blob); });
     async function start() {
       if (cur) return; const r = cur = { chunks: [] }; let late = false;
       try { tts.stop(); } catch {}
       recording = true; say("s", { state: "starting" });
-      try { ctx && ctx.suspend().catch(() => {}); } catch {} session("play-and-record");
+      try { el.pause(); } catch {} session("play-and-record");
       try {
         const ask = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
         ask.then(st => { if (late) st.getTracks().forEach(t => t.stop()); }, () => {});
@@ -117,10 +143,10 @@
         r.rec.start(); r.at = Date.now();
       } catch (e) {
         late = true; release(r); cur = null; const no = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
-        say("s", { state: "idle" }); throw { code: no ? "not_granted" : "unavailable", message: String((e && (e.name || e.code)) || e) };
+        log("mic failed: " + ((e && (e.name || e.code)) || e)); say("s", { state: "idle" }); throw { code: no ? "not_granted" : "unavailable", message: String((e && (e.name || e.code)) || e) };
       }
       r.stream.getTracks().forEach(t => { t.onended = () => stop(); }); r.max = setTimeout(() => stop(), MAX);
-      say("s", { state: "listening" }); say("p", { text: "I'm listening. Tap the button when you finish." });
+      log("mic recording " + r.rec.mimeType); say("s", { state: "listening" }); say("p", { text: "I'm listening. Tap the button when you finish." });
     }
     function stop() {
       const r = cur; if (!r || !r.rec) return Promise.resolve(); if (r.ending) return r.ending;
@@ -135,9 +161,11 @@
             const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
             const j = await api("/api/stt", { method: "POST", body: await b64(blob), signal: ctl.signal, headers: { "content-type": "text/plain" } }).finally(() => clearTimeout(t));
             const text = String(j.text || "").trim();
+            log("mic answer: " + blob.size + " bytes, " + text.split(/\s+/).filter(Boolean).length + " words");
             if (text) say("f", { text: " " + text }); else notice("I couldn't hear any words. Move a little closer to the phone and try again.");
           }
         } catch (e) {
+          log("mic answer failed: " + ((e && (e.message || e.name)) || e));
           if (e && e.message === "voice_limit") { reason = "unavailable"; notice("Today's free microphone time is used up. Use the microphone on your iPhone keyboard for now."); }
           else notice(e && e.code === "not_granted" ? "Your app code wasn't accepted. Close FluentMind and open it again." : "Your answer didn't reach the server. Check your internet and try again.");
         } finally { release(r); cur = null; say("s", { state: "idle", reason }); }
@@ -149,7 +177,7 @@
   const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   const SR = !iOS && (window.SpeechRecognition || window.webkitSpeechRecognition);
   window.FM_NO_LIVE_WORDS = iOS;
-  if (inApp) { const tell = () => notice("To use the microphone, open this page in Safari."); if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tell); else tell(); }
+  if (inApp) { log("opened inside another app: no microphone"); const tell = () => notice("To use the microphone, open this page in Safari."); if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tell); else tell(); }
   const dictation = inApp ? null : iOS ? (canRecord ? recorderDictation() : null) : SR ? (() => {
     const L = { p: new Set(), f: new Set(), s: new Set() }; let rec = null, stopRes = null, stopping = false;
     const emitD = (k, v) => L[k].forEach(f => { try { f(v); } catch {} });
