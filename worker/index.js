@@ -33,7 +33,8 @@ async function tts(req, env, ctx) {
 async function stt(req, env) {
   const audio = await req.text(); if (audio.length < 500) return json({ error: "no audio" }, 400); if (audio.length > 12e6) return json({ error: "too long" }, 413);
   try {
-    const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "en", vad_filter: true, condition_on_previous_text: false });
+    const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "en", vad_filter: true, condition_on_previous_text: false,
+      initial_prompt: "Um, he don't know the answer, so I goes to him and they was, uh, more happy. Yesterday I go to school." }); /* a sample with mistakes: without it Whisper quietly corrects his grammar */
     return json({ text: String((r && r.text) || "").trim() });
   } catch (e) { const m = String(e && e.message || e); return json({ error: /\b4006\b|free allocation/i.test(m) ? "voice_limit" : m.slice(0, 200) }, 503); }
 }
