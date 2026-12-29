@@ -8561,7 +8561,7 @@ const Daily = {
 };
 /* while the practice is on, every activity shows the step bar, and leaving an activity goes to the next step */
 const _go = go;
-go = function (id) { if (Daily.on && current === "session" && /^(practice|school|reviewhub|words|notebook|study|talk$)/.test(id)) return Daily.finish(); return _go(id); };
+go = function (id) { if (Daily.on && current === "session" && /^(today|practice|school|reviewhub|words|notebook|study|talk$)/.test(id)) return Daily.finish(); return _go(id); };
 { const lf = launchFocus; launchFocus = function (title, sub, build) { lf(title, sub, (view, ui) => { if (Daily.on) view.append(Daily.bar()); build(view, ui); }); }; }
 { const rt = route; route = function () { if (location.hash !== "#session") Daily.on = false; return rt(); }; window.addEventListener("hashchange", () => { if (location.hash !== "#session") Daily.on = false; }); }
 
