@@ -10,7 +10,9 @@
   const linkCode = (location.hash.match(/^#code=([\w-]+)$/) || [])[1];
   if (linkCode) { ls.set("fm.syncCode", linkCode); history.replaceState(null, "", location.pathname); }
   const api = async (path, opt = {}) => {
-    const r = await fetch(path, Object.assign({}, opt, { headers: Object.assign({ "x-code": code(), "content-type": "application/json" }, opt.headers || {}) }));
+    const req = Object.assign({}, opt, { headers: Object.assign({ "x-code": code(), "content-type": "application/json" }, opt.headers || {}) });
+    let r; /* the phone's connection sometimes drops for a moment ("Load failed"): send it again, up to twice, before giving up */
+    for (let i = 0; !r; i++) try { r = await fetch(path, req); } catch (e) { if (i > 1 || (opt.signal && opt.signal.aborted)) throw e; await new Promise(f => setTimeout(f, 700 * (i + 1))); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || "HTTP " + r.status), { code: r.status === 401 ? "not_granted" : r.status === 429 ? "rate_limited" : "upstream_error" });
     return j;
@@ -41,7 +43,7 @@
   /* ---------- technical log: what the voice and the microphone did on this device (never his words), so a fault can be traced ---------- */
   const logs = []; let logT = 0;
   const log = m => { logs.push(new Date().toISOString().slice(11, 23) + " " + m); if (logs.length > 60) logs.shift(); clearTimeout(logT);
-    logT = setTimeout(() => { if (code()) api("/api/data?doc=diag/voice", { method: "PUT", body: JSON.stringify({ at: new Date().toISOString(), v: 4, ua: navigator.userAgent, homeScreen: !!navigator.standalone, logs }) }).catch(() => {}); }, 2500); };
+    logT = setTimeout(() => { if (code()) api("/api/data?doc=diag/voice", { method: "PUT", body: JSON.stringify({ at: new Date().toISOString(), v: 6, ua: navigator.userAgent, homeScreen: !!navigator.standalone, logs }) }).catch(() => {}); }, 2500); };
 
   /* ---------- natural voice: one <audio> element, the way the voice test page played on his iPhone.
      (Web Audio stays silent there with the ring switch off, or when iOS has interrupted it.) ---------- */
