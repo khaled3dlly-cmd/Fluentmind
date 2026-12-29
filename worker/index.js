@@ -47,16 +47,20 @@ async function ai(req, env) {
     const last = turns[turns.length - 1]; if (last && last.role === role) last.text += "\n\n" + text; else turns.push({ role, text }); }
   let fail = null;
   if (env.GEMINI_KEY) { const r = await gemini(env, system, turns, wantJson, tier); if (r.text) return json({ text: r.text }); fail = r; }
-  /* no Gemini key, or Gemini is busy: Gemma on Workers AI. It needs no key; a reply costs a few of the 10,000 daily units, far less than speaking it. */
-  try {
-    const r = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", Object.assign({
-      messages: [...(system ? [{ role: "system", content: String(system) }] : []), ...turns.map(t => ({ role: t.role, content: t.text }))],
-      max_tokens: tier === "quick" && !wantJson ? 1024 : 4096, temperature: 0.7, chat_template_kwargs: { enable_thinking: false },
-    }, wantJson ? { response_format: { type: "json_object" } } : {}));
-    const c = r && (r.choices ? r.choices[0].message.content : r.response), text = c && typeof c === "object" ? JSON.stringify(c) : String(c || "").trim();
-    if (text) return json({ text });
-    fail = fail || { status: 502, error: "empty answer" };
-  } catch (e) { const m = String(e && e.message || e); fail = fail || { status: /\b4006\b|free allocation/i.test(m) ? 429 : 502, error: m.slice(0, 300) }; }
+  /* no Gemini key, or Gemini is busy: models on Workers AI, no key needed. Cards and feedback (long JSON) use gpt-oss-20b, about six times
+     faster than Gemma; conversation uses Gemma, which sounds more natural. Each stands in for the other when one fails or is too slow. */
+  const chat = [...(system ? [{ role: "system", content: String(system) }] : []), ...turns.map(t => ({ role: t.role, content: t.text }))];
+  const GEMMA = ["@cf/google/gemma-4-26b-a4b-it", { max_tokens: tier === "quick" && !wantJson ? 1024 : 4096, chat_template_kwargs: { enable_thinking: false }, ...(wantJson ? { response_format: { type: "json_object" } } : {}) }];
+  const OSS = ["@cf/openai/gpt-oss-20b", { max_tokens: 6000, reasoning_effort: "low" }];
+  for (const [i, [model, opts]] of (wantJson ? [OSS, GEMMA] : [GEMMA, OSS]).entries()) {
+    try {
+      const r = await Promise.race([env.AI.run(model, { messages: chat, temperature: 0.7, ...opts }), new Promise((_, no) => setTimeout(() => no(new Error("too slow")), i ? 45000 : 25000))]);
+      const c = r && (r.choices ? r.choices[0].message.content : r.response); let text = c && typeof c === "object" ? JSON.stringify(c) : String(c || "").trim();
+      if (text && wantJson) { text = text.slice(Math.max(0, text.search(/[{[]/)), Math.max(text.lastIndexOf("}"), text.lastIndexOf("]")) + 1); JSON.parse(text); }
+      if (text) return json({ text, by: model.split("/").pop() });
+      fail = fail || { status: 502, error: "empty answer" };
+    } catch (e) { const m = String(e && e.message || e), out = /\b4006\b|free allocation/i.test(m); fail = fail || { status: out ? 429 : 502, error: m.slice(0, 300) }; if (out) break; }
+  }
   return json({ error: fail.error }, fail.status);
 }
 async function gemini(env, system, turns, wantJson, tier) {
@@ -112,7 +116,7 @@ export default {
   async fetch(req, env, ctx) {
     const p = new URL(req.url).pathname;
     try {
-      if (p === "/api/check") return json({ ai: !!(env.GEMINI_KEY || env.AI), code: !!env.APP_CODE, voice: !!env.AI, codeOk: codeOk(req, env) });
+      if (p === "/api/check") return json({ ai: !!(env.GEMINI_KEY || env.AI), code: !!env.APP_CODE, voice: !!env.AI, codeOk: codeOk(req, env), v: env.APP_SHA });
       if (p.startsWith("/api/") && !codeOk(req, env)) return json({ error: "wrong code" }, 401); /* only he can use his free voice, AI and progress */
       if (p === "/api/tts") return await tts(req, env, ctx);
       if (p === "/api/stt" && req.method === "POST") return await stt(req, env);

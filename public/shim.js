@@ -16,15 +16,23 @@
     return j;
   };
 
+  /* ---------- keeps itself up to date: a page left open loads the new version when he comes back to it, never in the middle of an activity ---------- */
+  let ver = null, stale = false;
+  const refresh = () => { if (stale && document.visibilityState === "visible" && location.hash !== "#session" && !document.body.classList.contains("focus")) location.reload(); };
+  const checkVer = async () => { try { const j = await (await fetch("/api/check", { cache: "no-store" })).json(); if (!j.v) return; if (!ver) ver = j.v; else if (j.v !== ver) { stale = true; refresh(); } } catch {} };
+  checkVer(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkVer(); }); addEventListener("pageshow", e => { if (e.persisted) checkVer(); }); addEventListener("hashchange", () => setTimeout(refresh, 50));
+
   /* ---------- AI coach ---------- */
   const toMessages = input => typeof input === "string" ? [{ role: "user", content: input }] : input;
+  /* no answer after 75 seconds: stop waiting, so the screen shows a message with "Try again" */
+  const limit = signal => { const c = new AbortController(); setTimeout(() => c.abort(), 75000); if (signal) { if (signal.aborted) c.abort(); signal.addEventListener("abort", () => c.abort()); } return c.signal; };
   const sample = async (input, opts = {}) => {
-    const j = await api("/api/ai", { method: "POST", body: JSON.stringify({ messages: toMessages(input), tier: opts.modelTier || "quick" }), signal: opts.signal });
+    const j = await api("/api/ai", { method: "POST", body: JSON.stringify({ messages: toMessages(input), tier: opts.modelTier || "quick" }), signal: limit(opts.signal) });
     const text = j.text || ""; try { opts.onText && opts.onText({ text, delta: text }); } catch {}
     return { text, truncated: false };
   };
   sample.json = async (input, opts = {}) => {
-    const j = await api("/api/ai", { method: "POST", body: JSON.stringify({ messages: toMessages(input), json: true, tier: opts.modelTier || "quick" }), signal: opts.signal });
+    const j = await api("/api/ai", { method: "POST", body: JSON.stringify({ messages: toMessages(input), json: true, tier: opts.modelTier || "quick" }), signal: limit(opts.signal) });
     const t = String(j.text || "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
     try { return JSON.parse(t); } catch { throw { code: "invalid_json", message: "bad JSON" }; }
   };

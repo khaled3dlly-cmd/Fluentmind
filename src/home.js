@@ -7,13 +7,15 @@ const DAILY = [
   { k: "situation", t: "A real school situation", s: "School", ic: "users", run: () => { const c = School.current(), g = School.stage(c.id); ThinkSpeak((c.sits.find(x => !g.sits[x.id]) || c.sits[0]).id); } },
   { k: "review", t: "Quick review", s: "Review", ic: "check", run: () => dueErrors().length ? ReviewMistakes() : dueWords().length ? ReviewWords() : ChooseExpr(School.current().id, { count: 3, title: "Quick review" }) },
 ];
+/* the day's word card is fetched quietly while he does the first step, so step 2 opens at once */
+{ const get = fetchWordCard, busy = new Map(); fetchWordCard = function (word, context) { const k = slug(word) + "|" + (context || ""); if (!busy.has(k)) { const p = get(word, context); busy.set(k, p); p.catch(() => busy.delete(k)); } return busy.get(k); }; }
 const Daily = {
   on: false, i: 0,
   get st() { const k = dayKey(); if (S.profile.daily?.k !== k) S.profile.daily = { k, done: {}, seen: {} }; return S.profile.daily; },
   count() { return DAILY.filter(x => this.st.done[x.k]).length; },
   next() { return DAILY.findIndex(x => !this.st.done[x.k]); },
   start() { const i = this.next(); if (i < 0) { S.profile.daily = null; return this.open(0); } this.open(i); },
-  open(i) { const x = DAILY[i], fresh = !this.st.seen[x.k]; this.on = true; this.i = i; this.st.seen[x.k] = 1; Store.save("profile"); x.run(fresh); },
+  open(i) { const x = DAILY[i], fresh = !this.st.seen[x.k]; this.on = true; this.i = i; this.st.seen[x.k] = 1; Store.save("profile"); x.run(fresh); if (i === 0 && AI.ok) { const w = wordOfDay().toLowerCase(); if (!S.words[slug(w)]?.simple) fetchWordCard(w, undefined).catch(() => {}); } },
   finish() { this.st.done[DAILY[this.i].k] = Date.now(); Store.save("profile"); const n = this.next(); if (n >= 0) return this.open(n);
     this.on = false;
     launchFocus("Today's practice", "Finished", view => view.append(h("div", { class: "empty" }, icon("check", "lg"), h("b", null, "Well done. All five steps are finished."), h("span", null, "Come back tomorrow for a new practice."),

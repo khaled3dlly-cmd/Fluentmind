@@ -11,7 +11,7 @@ head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">'
         '<meta name="apple-mobile-web-app-title" content="FluentMind"><link rel="manifest" href="manifest.webmanifest">'
         '<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">'
-        '<script src="shim.js?v=4"></script>' + style + '</head><body>')
+        '<script src="shim.js?v=5"></script>' + style + '</head><body>')
 rest = re.sub(r'<meta name="claude:search"[^>]*>', '', rest)
 # words the app shows that only made sense inside Claude
 for a, b in [('provider: "Claude voice (claude.ai)"', 'provider: "Natural voice (FluentMind server)"'),

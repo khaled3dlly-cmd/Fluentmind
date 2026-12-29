@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#D0263A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="FluentMind"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script src="shim.js?v=4"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#D0263A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="FluentMind"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script src="shim.js?v=5"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>FluentMind: Teacher Fluency</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -8542,13 +8542,15 @@ const DAILY = [
   { k: "situation", t: "A real school situation", s: "School", ic: "users", run: () => { const c = School.current(), g = School.stage(c.id); ThinkSpeak((c.sits.find(x => !g.sits[x.id]) || c.sits[0]).id); } },
   { k: "review", t: "Quick review", s: "Review", ic: "check", run: () => dueErrors().length ? ReviewMistakes() : dueWords().length ? ReviewWords() : ChooseExpr(School.current().id, { count: 3, title: "Quick review" }) },
 ];
+/* the day's word card is fetched quietly while he does the first step, so step 2 opens at once */
+{ const get = fetchWordCard, busy = new Map(); fetchWordCard = function (word, context) { const k = slug(word) + "|" + (context || ""); if (!busy.has(k)) { const p = get(word, context); busy.set(k, p); p.catch(() => busy.delete(k)); } return busy.get(k); }; }
 const Daily = {
   on: false, i: 0,
   get st() { const k = dayKey(); if (S.profile.daily?.k !== k) S.profile.daily = { k, done: {}, seen: {} }; return S.profile.daily; },
   count() { return DAILY.filter(x => this.st.done[x.k]).length; },
   next() { return DAILY.findIndex(x => !this.st.done[x.k]); },
   start() { const i = this.next(); if (i < 0) { S.profile.daily = null; return this.open(0); } this.open(i); },
-  open(i) { const x = DAILY[i], fresh = !this.st.seen[x.k]; this.on = true; this.i = i; this.st.seen[x.k] = 1; Store.save("profile"); x.run(fresh); },
+  open(i) { const x = DAILY[i], fresh = !this.st.seen[x.k]; this.on = true; this.i = i; this.st.seen[x.k] = 1; Store.save("profile"); x.run(fresh); if (i === 0 && AI.ok) { const w = wordOfDay().toLowerCase(); if (!S.words[slug(w)]?.simple) fetchWordCard(w, undefined).catch(() => {}); } },
   finish() { this.st.done[DAILY[this.i].k] = Date.now(); Store.save("profile"); const n = this.next(); if (n >= 0) return this.open(n);
     this.on = false;
     launchFocus("Today's practice", "Finished", view => view.append(h("div", { class: "empty" }, icon("check", "lg"), h("b", null, "Well done. All five steps are finished."), h("span", null, "Come back tomorrow for a new practice."),
