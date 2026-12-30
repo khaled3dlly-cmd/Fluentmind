@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#D0263A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="FluentMind"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script src="shim.js?v=6"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#D0263A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="FluentMind"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script src="shim.js?v=7"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>FluentMind: Teacher Fluency</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6865,8 +6865,8 @@ function iphoneVoiceTip() {
 /* v25.4: one plain sentence about what voice can do on this device, so nobody has to guess */
 function deviceVoiceSummary() {
   if (Voice.dictKind === "claude" && Voice.tts) return "everything works here. Tap the mic to speak, and Nada answers in Claude's voice.";
-  if (isAppleMobile()) return "claude.ai doesn't give apps its microphone or Claude's voice on iPhone and iPad, in Safari or in the Claude app. To speak, tap the answer box and use the microphone on your keyboard. Nada answers at once in your phone's voice, and lesson sentences play in the recorded natural voice. For a real spoken conversation, use Start a voice call on the Talk page, or open FluentMind on your laptop in Chrome or Edge.";
-  if (isPhone()) return Voice.canListen ? "tap the mic to speak. Nada answers in your phone's voice." : "speak with the microphone on your keyboard. Nada answers in your phone's voice. For a spoken conversation, use Start a voice call on the Talk page.";
+  if (isAppleMobile()) return "claude.ai doesn't give apps its microphone or Claude's voice on iPhone and iPad, in Safari or in the Claude app. To speak, tap the answer box and use the microphone on your keyboard. Nada answers at once in your phone's voice, and lesson sentences play in the recorded natural voice. For a real spoken conversation, open FluentMind on your laptop in Chrome or Edge.";
+  if (isPhone()) return Voice.canListen ? "tap the mic to speak. Nada answers in your phone's voice." : "speak with the microphone on your keyboard. Nada answers in your phone's voice.";
   if (!Voice.tts && !Voice.dictKind) return "this window doesn't offer Claude's microphone or voice. Open FluentMind in Chrome or Edge on this computer for one-tap speaking and Claude's voice.";
   return (Voice.canListen ? "tap the mic to speak. " : "type your answer, or press Windows + H (Mac: press Fn twice) to dictate. ") + (Voice.tts ? "Nada answers in Claude's voice." : "Nada answers in this computer's voice.");
 }
@@ -8013,7 +8013,7 @@ const TEST_STEPS = [
   ["activity", "Finish one learning activity", "Finish any step of today's lesson and see it ticked.", "Today's study"],
   ["audio", "Play pronunciation audio", "Tap a speaker button on any word or sentence. You should hear it.", "Voice and audio"],
   ["mic", "Use the microphone (laptop)", "On the laptop, tap the mic and say a sentence. Your words should appear. On iPhone, use the keyboard's mic.", "Microphone"],
-  ["convo", "Have a voice call with Nada", "Talk › Start a voice call. Allow the microphone, talk for 2 minutes, then say \u201cfeedback\u201d.", "Speaking partner / AI conversation"],
+  ["convo", "Talk with Nada", "Home › Talk with Nada. Allow the microphone, talk for 2 minutes, then say \u201cfeedback\u201d.", "Speaking partner / AI conversation"],
   ["situation", "Practise a school situation", "School English map › your stage › Think and speak or Role-play.", "School English map"],
   ["interview", "Do one interview question", "Job interview practice › Smart practice, answer one question, get feedback.", "Job interview practice"],
   ["progress", "Check your progress", "Progress › see today's session and your points.", "Progress and saving"],
@@ -8114,22 +8114,7 @@ ROUTES.reviewhub = view => {
   view.append(h("div", { class: "grid-acts" }, [["notebook", "notebook", "Mistake notebook", `${nErr} to master`], ["words", "word", "Vocabulary bank", `${nW} saved`], ["visual", "eye", "Everyday English", "Picture vocabulary"]].map(([id, ic, t, dsc]) => h("a", { class: "act", href: "#" + id }, h("span", { class: "ai" }, icon(ic)), h("span", null, h("h3", null, t), h("p", null, dsc))))));
 };
 
-/* ---------- Voice call with Nada (ElevenLabs agent, Khaled's own account) ----------
-   Opens as its own page, so the phone gives it the microphone and a natural voice. It works on iPhone,
-   where pages inside claude.ai can't use the mic. Conversations there are not saved into FluentMind. */
-const NADA_CALL_URL = "https://elevenlabs.io/app/talk-to?agent_id=agent_2001m8rze2cffrxta8qgb7yw42rv";
-function nadaCallCard(compact) {
-  return h("div", { class: "panel stack", style: { gap: "8px", borderColor: "var(--accent,#d0263a)" } },
-    h("div", { class: "row between", style: { flexWrap: "nowrap", gap: "10px" } }, h("span", null, h("span", { class: "eyebrow" }, "Voice call"), h("br"), h("b", null, "Talk out loud with Nada")), h("span", { class: "pill chalk" }, "Natural voice")),
-    compact ? "" : h("p", { class: "small muted", style: { margin: 0 } }, "A real spoken conversation: she listens through your microphone and answers in a natural voice. Works on your iPhone and laptop. Tell her what to practise: your day, a parent meeting, a job interview, or explaining a maths idea. Say “feedback” at the end for tips. Calls use your ElevenLabs minutes and are not saved in FluentMind."),
-    h("div", { class: "row" }, h("a", { class: "btn primary", href: NADA_CALL_URL, target: "_blank", rel: "noopener", onclick: () => { try { vlog("voice call opened"); const d = S.profile.days[dayKey()] = S.profile.days[dayKey()] || { sec: 0, words: 0, xp: 0 }; d.calls = (d.calls || 0) + 1; Store.save("profile"); } catch {} } }, icon("mic"), "Start a voice call"),
-      isAppleMobile() ? h("span", { class: "small muted" }, "Allow the microphone when your phone asks.") : ""));
-}
-function talkNada() {
-  if (Voice.inputMode !== "keyboard") return startConvo({ scenario: S.recent.convo?.scenario || "friend" });
-  sheet((box, close) => { box.append(h("h2", null, "Talk with Nada"), nadaCallCard(false), h("p", { class: "small muted" }, "Or chat here by typing or with your keyboard's microphone, and get written feedback at the end."), h("button", { class: "btn", type: "button", onclick: () => { close(); startConvo({ scenario: S.recent.convo?.scenario || "friend" }); } }, icon("keyboard"), "Chat here instead")); });
-}
-{ const orig = ROUTES.talk; ROUTES.talk = view => { orig(view); const first = view.querySelector(".section-h"); const card = nadaCallCard(false); if (first) first.after(card); else view.prepend(card); }; }
+function talkNada() { return startConvo({ scenario: S.recent.convo?.scenario || "friend" }); }
 /* ============ v26 practice library ============
    Every item here is independent: it opens directly, needs nothing done first, and can be repeated at any
    difficulty and length. Each one gives context, a clear goal, key words, sentence starters, thinking prompts,

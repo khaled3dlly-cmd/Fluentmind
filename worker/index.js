@@ -110,12 +110,21 @@ async function page(req, env, ctx) {
   return body ? new Response(body, { headers }) : new Response("FluentMind can't load right now. Try again in a minute.", { status: 503 });
 }
 
+/* wrong codes: every /api call counts 1 and a wrong code 60 more, of 600 a minute per address. After about 10 wrong codes in a minute that
+   address gets no answer at all, right code or not, until the minute is over. If the limiter itself fails, the app keeps working. */
+const from = req => { const ip = req.headers.get("cf-connecting-ip") || "?"; return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip; };
+const count = async (req, env, delta) => { if (!env.TRIES) return true; try { return (await env.TRIES.limit({ key: from(req), delta })).success; } catch { return true; } };
+
 const codeOk = (req, env) => !!env.APP_CODE && req.headers.get("x-code") === env.APP_CODE;
 
 export default {
   async fetch(req, env, ctx) {
     const p = new URL(req.url).pathname;
     try {
+      if (p.startsWith("/api/")) {
+        if (!(await count(req, env, 1))) return json({ error: "too many tries" }, 429);
+        if (req.headers.get("x-code") && !codeOk(req, env)) await count(req, env, 60);
+      }
       if (p === "/api/check") return json({ ai: !!(env.GEMINI_KEY || env.AI), code: !!env.APP_CODE, voice: !!env.AI, codeOk: codeOk(req, env), v: env.APP_SHA });
       if (p.startsWith("/api/") && !codeOk(req, env)) return json({ error: "wrong code" }, 401); /* only he can use his free voice, AI and progress */
       if (p === "/api/tts") return await tts(req, env, ctx);

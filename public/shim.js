@@ -246,7 +246,7 @@
     el.querySelector("#fm-go").onclick = async () => {
       const c = el.querySelector("#fm-code").value.trim(); if (!c) { err.textContent = "Enter your code."; return; }
       err.textContent = "Checking…";
-      try { const j = await (await fetch("/api/check", { headers: { "x-code": c } })).json();
+      try { const r = await fetch("/api/check", { headers: { "x-code": c } }); if (r.status === 429) { err.textContent = "Too many tries. Wait a minute, then try again."; return; } const j = await r.json();
         if (!j.code) { err.textContent = "The server has no APP_CODE yet. Add it in Cloudflare first."; return; }
         if (!j.codeOk) { err.textContent = "That code isn't right."; return; } }
       catch { err.textContent = "Can't reach the server. Check your internet."; return; }

@@ -11,3 +11,11 @@ binding = "AI"
 
 [[kv_namespaces]]
 binding = "DATA"
+
+[[ratelimits]]
+name = "TRIES"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 600
+  period = 60
