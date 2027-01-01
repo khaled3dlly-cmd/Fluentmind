@@ -3766,7 +3766,6 @@ const Journey = {
     if (key === "debate") return it.filter(s => s.kind === "convo").length >= 4 || it.filter(s => s.topic === "Opinions and discussions").length >= 2;
     return true;
   },
-  unlockText: { five: "Unlocks after a 2-minute talk with fluency 6 or more", tough: "Unlocks after 3 classroom sessions", debate: "Unlocks after 4 conversations" },
   skillSeries(k) { return this.scored().map(s => +s.scores[k]).filter(x => isFinite(x)); },
   evidence() {
     const out = [], sc = this.scored();
@@ -3861,7 +3860,7 @@ function recordSession(x) {
   if (x.text) { const t = " " + norm(x.text) + " "; (S.recent.expressions || []).forEach(e => { const core = norm(String(e.phrase).replace(/\(.*?\)|…|\.\.\./g, " ")); if (core.length > 4 && e.at < s.at - 1000 && t.includes(" " + core + " ")) e.used = (e.used || 0) + 1; }); }
   (x.fb?.expressions || []).forEach(e => { if (e && e.phrase && !(S.recent.expressions || []).some(o => norm(o.phrase) === norm(e.phrase))) (S.recent.expressions = S.recent.expressions || []).push({ phrase: String(e.phrase), meaning: String(e.meaning || ""), example: String(e.example || ""), at: Date.now(), used: 0 }); });
   if ((S.recent.expressions || []).length > 80) S.recent.expressions = S.recent.expressions.slice(-80);
-  if (x.kind === "explain" && s.scores) { const lvl = S.profile.explainLevel || 1; const recent = S.sessions.items.filter(z => z.kind === "explain" && z.scores && z.level === lvl).slice(-2); s.level = lvl; if (recent.length >= 2 && avg([...recent, s].map(z => overall(z.scores))) >= 7 && lvl < 5) { S.profile.explainLevel = lvl + 1; newBests.push("Explain It: level " + (lvl + 1) + " unlocked"); } }
+  if (x.kind === "explain" && s.scores) { const lvl = S.profile.explainLevel || 1; const recent = S.sessions.items.filter(z => z.kind === "explain" && z.scores && z.level === lvl).slice(-2); s.level = lvl; if (recent.length >= 2 && avg([...recent, s].map(z => overall(z.scores))) >= 7 && lvl < 5) { S.profile.explainLevel = lvl + 1; newBests.push("Explain It: level " + (lvl + 1) + " suggested next"); } }
   checkBadges();
   const newBadges = Object.keys(S.profile.badges).filter(id => !beforeBadges[id]).map(id => BADGES.find(b => b.id === id));
   const unlocked = Object.keys(beforeLocks).filter(k => !beforeLocks[k] && Journey.unlocked(k));
@@ -3892,7 +3891,6 @@ function celebrate(r) {
   if (r.xp) toast(`+${r.xp} practice points for speaking ${r.session.words} words`, "spark");
   if (r.added) setTimeout(() => toast(`${r.added} mistake${r.added > 1 ? "s" : ""} saved to your notebook for review`, "notebook"), 500);
   r.newBadges.forEach((b, i) => setTimeout(() => toast("New badge: " + b.name, "trophy"), 1000 + i * 500));
-  r.unlocked.forEach((u, i) => setTimeout(() => toast("Unlocked: " + ({ five: "5-minute talks", tough: "Tough crowd classroom", debate: "Friendly debate" })[u], "lock"), 1500 + i * 500));
   r.newBests.forEach((b, i) => setTimeout(() => toast("Personal best! " + b, "flame"), 2000 + i * 500));
   if (r.weeklyNow) setTimeout(() => toast("Weekly challenge complete. Well done!", "trophy"), 2600);
   refreshChrome();
@@ -4244,8 +4242,7 @@ ROUTES.talk = view => {
   view.append(h("div", { class: "section-h", style: { paddingTop: "8px" } }, h("div", null, h("span", { class: "eyebrow" }, "Conversation partner"), h("h1", null, c?.turns?.length ? sc.name : "Who do you want to talk to?"))));
   const grid = h("div", { class: "grid-acts" });
   SCENARIOS.forEach(s => {
-    const locked = s.unlock && !Journey.unlocked(s.unlock);
-    grid.append(h("button", { class: "act" + (locked ? " locked" : ""), type: "button", disabled: locked ? true : null, onclick: () => startConvo({ scenario: s.id, fresh: true }) }, h("span", { class: "ai" }, icon(locked ? "lock" : ({ friend: "chat", staff: "users", parent: "users", interview: "target", debate: "bolt", service: "compass" })[s.id])), h("span", null, h("h3", null, s.name), h("p", null, locked ? Journey.unlockText[s.unlock] : s.d))));
+    grid.append(h("button", { class: "act", type: "button", onclick: () => startConvo({ scenario: s.id, fresh: true }) }, h("span", { class: "ai" }, icon(({ friend: "chat", staff: "users", parent: "users", interview: "target", debate: "bolt", service: "compass" })[s.id])), h("span", null, h("h3", null, s.name), h("p", null, s.d))));
   });
   if (c?.turns?.length) {
     view.append(h("div", { class: "panel row between" }, h("div", null, h("b", null, "You have an unfinished conversation"), h("p", { class: "small muted" }, `${sc.name} · ${c.turns.filter(t => t.role === "user").length} of your turns so far`)), h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => startConvo({ scenario: c.scenario }) }, icon("play"), "Continue"))));
@@ -4253,8 +4250,18 @@ ROUTES.talk = view => {
   view.append(grid);
   view.append(h("p", { class: "small muted" }, "Nada never interrupts you for small mistakes. Finish your thought, tap the mic to end your turn, and get full feedback when you finish the conversation."));
 };
+/* a conversation set aside earlier: bring it back, and set the current one aside in its place */
+function resumePaused(k) {
+  const hold = S.recent.paused || {}, c = hold[k], cur = S.recent.convo; if (!c) return;
+  delete hold[k]; if (cur && cur.turns?.some(t => t.role === "user")) hold[cur.scenario] = Object.assign({}, cur, { pausedAt: Date.now() });
+  S.recent.convo = c; Store.save("recent"); startConvo({ scenario: c.scenario });
+}
+const pausedConvos = () => Object.entries(S.recent.paused || {}).filter(([, c]) => c?.turns?.some(t => t.role === "user")).sort((a, b) => (b[1].pausedAt || 0) - (a[1].pausedAt || 0)).map(([k, c]) => ({ k, c, name: c.custom?.name || SCENARIOS.find(s => s.id === c.scenario)?.name || "Conversation", turns: c.turns.filter(t => t.role === "user").length }));
 function startConvo({ scenario = "friend", fresh = false, missionId = null, custom = null } = {}) {
-  const sc = custom || (S.recent.convo?.custom && S.recent.convo.scenario === scenario ? S.recent.convo.custom : null) || SCENARIOS.find(s => s.id === scenario) || SCENARIOS[0];
+  const sc = custom || (S.recent.convo?.custom && S.recent.convo.scenario === scenario ? S.recent.convo.custom : null) || (!fresh && S.recent.paused?.[scenario]?.custom) || SCENARIOS.find(s => s.id === scenario) || SCENARIOS[0];
+  { const old = S.recent.convo, hold = S.recent.paused = S.recent.paused || {};
+    if (old && old.turns?.some(t => t.role === "user") && (fresh || old.scenario !== sc.id)) { hold[old.scenario] = Object.assign({}, old, { pausedAt: Date.now() }); const ks = Object.keys(hold).sort((a, b) => (hold[a].pausedAt || 0) - (hold[b].pausedAt || 0)); while (ks.length > 6) delete hold[ks.shift()]; if (!fresh || old.scenario !== sc.id) S.recent.convo = null; }
+    if (!fresh && S.recent.convo?.scenario !== sc.id && hold[sc.id]) { S.recent.convo = hold[sc.id]; delete hold[sc.id]; Store.save("recent"); } }
   if (fresh || !S.recent.convo || S.recent.convo.scenario !== sc.id) { S.recent.convo = { scenario: sc.id, custom: custom || null, turns: [], startedAt: Date.now(), missionId, metrics: { words: 0, durationSec: 0, pauses: 0, lat: [] } }; Store.save("recent"); }
   if (missionId) S.recent.convo.missionId = missionId;
   const c = S.recent.convo;
@@ -4365,8 +4372,7 @@ function TopicTalk(p = {}) {
 function topicPicker(p) {
   launchFocus("Topic talk", "Choose a topic and a length", view => {
     let dur = p.target || 60;
-    const five = Journey.unlocked("five");
-    const seg = h("div", { class: "seg", role: "group", "aria-label": "Length" }, DURATIONS.map(d => { const lock = d.s === 300 && !five; return h("button", { type: "button", "aria-pressed": String(d.s === dur), title: lock ? Journey.unlockText.five : "", disabled: lock ? true : null, onclick: e => { dur = d.s; $$("button", seg).forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); } }, lock ? "5 min 🔒".replace(" 🔒", "") + " (locked)" : d.l); }));
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Length" }, DURATIONS.map(d => { return h("button", { type: "button", "aria-pressed": String(d.s === dur), onclick: e => { dur = d.s; $$("button", seg).forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); } }, d.l); }));
     view.append(h("div", { class: "row between" }, h("h2", null, "How long will you speak?"), seg));
     const g = h("div", { class: "grid-acts" });
     const counts = {}; S.sessions.items.forEach(s => s.topic && (counts[s.topic] = (counts[s.topic] || 0) + 1));
@@ -4522,8 +4528,8 @@ function classroomSetup(p) {
     const sel = h("select", { class: "field", id: "class-topic", "aria-label": "Lesson topic" }, TL.map(t => h("option", { value: t, selected: t === topic ? true : null }, t)));
     sel.addEventListener("change", () => topic = sel.value);
     const custom = h("input", { class: "field", id: "class-custom", placeholder: "Or type your own lesson topic", "aria-label": "Custom topic" });
-    const tg = h("button", { class: "switch", type: "button", role: "switch", "aria-checked": "false", "aria-label": "Tough crowd", disabled: Journey.unlocked("tough") ? null : true, onclick: e => { tough = !tough; e.currentTarget.setAttribute("aria-checked", String(tough)); } });
-    view.append(h("div", { class: "panel stack" }, h("span", { class: "eyebrow" }, "Grade"), gradePicker({ value: gr, all: false, label: "Class grade", onChange: v => gr = v }), h("label", { class: "eyebrow", for: "class-topic" }, "Lesson topic"), sel, custom, h("div", { class: "set-row" }, h("div", { class: "l" }, h("b", null, "Tough crowd"), h("span", null, Journey.unlocked("tough") ? "Harder questions, more push-back, one joker." : Journey.unlockText.tough)), tg)));
+    const tg = h("button", { class: "switch", type: "button", role: "switch", "aria-checked": "false", "aria-label": "Tough crowd", onclick: e => { tough = !tough; e.currentTarget.setAttribute("aria-checked", String(tough)); } });
+    view.append(h("div", { class: "panel stack" }, h("span", { class: "eyebrow" }, "Grade"), gradePicker({ value: gr, all: false, label: "Class grade", onChange: v => gr = v }), h("label", { class: "eyebrow", for: "class-topic" }, "Lesson topic"), sel, custom, h("div", { class: "set-row" }, h("div", { class: "l" }, h("b", null, "Tough crowd"), h("span", null, "Harder questions, more push-back, one joker.")), tg)));
     view.append(h("button", { class: "btn primary wide", type: "button", onclick: () => Classroom({ mode, topic: custom.value.trim() || topic, tough, missionId: p.missionId, subject: p.subject, grade: gr }) }, icon("play"), "Start the lesson"));
   });
 }
@@ -4777,7 +4783,7 @@ ROUTES.academies = view => {
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Academies"), h("h1", null, "Know your subject. Explain it beautifully.")));
   view.append(h("p", { class: "muted", style: { maxWidth: "60ch" } }, "Each academy has a learning path, interactive lessons you explain out loud, applied challenges, its own vocabulary bank and classroom conversations. Your English improves while your teaching knowledge grows."));
   const g = h("div", { class: "grid-acts" });
-  ACADEMIES.forEach(a => { const p = academyProgress(a); g.append(h("a", { class: "act", href: "#a-" + a.id, style: { textDecoration: "none", color: "inherit" } }, acadTile(a), h("span", { style: { minWidth: 0 } }, h("h3", null, a.name), h("p", null, a.tagline), h("div", { class: "bar", style: { marginTop: "10px" } }, h("i", { style: { width: Math.max(2, p.pct * 100) + "%", background: a.hue } })), h("span", { class: "small muted" }, `${p.done} of ${p.total} topics practised${p.mastered ? ` · ${p.mastered} mastered` : ""}`)))); });
+  ACADEMIES.forEach(a => { const p = academyProgress(a); g.append(h("a", { class: "act", href: "#a-" + a.id, style: { textDecoration: "none", color: "inherit" } }, acadTile(a), h("span", { style: { minWidth: 0 } }, h("h3", null, a.name), h("p", null, a.tagline), h("div", { class: "bar", style: { marginTop: "10px" } }, h("i", { style: { width: (p.pct * 100) + "%", background: a.hue } })), h("span", { class: "small muted" }, `${p.done} of ${p.total} topics practised${p.mastered ? ` · ${p.mastered} mastered` : ""}`)))); });
   view.append(g);
   view.append(h("a", { class: "act", href: "#math", style: { textDecoration: "none", color: "inherit", marginTop: "12px" } }, h("span", { class: "ai" }, icon("calc")), h("span", null, h("h3", null, "Math Academy · Grades 7–12"), h("p", null, `Every branch of secondary maths: ${MATH_TOPICS.length} topics by grade and difficulty, with auto-checked practice, interactive graphs and diagnostics.`))));
   view.append(h("div", { class: "section-h" }, h("h2", null, "Teaching toolkit"), h("a", { href: "#toolkit" }, "Open")));
@@ -4790,7 +4796,7 @@ function academyPage(view, a) {
   view.append(h("div", { class: "row", style: { paddingTop: "8px", gap: "16px", flexWrap: "nowrap", alignItems: "flex-start" } }, acadTile(a, 56), h("div", { style: { minWidth: 0 } }, h("span", { class: "eyebrow" }, a.kind === "pedagogy" ? "Shared by all subjects" : "Subject academy"), h("h1", null, a.name), h("p", { class: "muted" }, a.tagline))));
   view.append(gradeBar(() => route()));
   if (a.id === "math") view.append(h("a", { class: "act", href: "#math", style: { textDecoration: "none", color: "inherit" } }, h("span", { class: "ai" }, icon("calc")), h("span", null, h("h3", null, "Math Academy: the full Grades 7–12 library"), h("p", null, `${MATH_TOPICS.length} topics in 8 branches with practice that checks your answers, live graphs and diagnostics. This page focuses on teaching maths in English.`))));
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${p.done} of ${p.total} topics practised`), h("span", { class: "small muted" }, `${p.mastered} mastered · ${p.touched} started`)), h("div", { class: "bar" }, h("i", { style: { width: Math.max(1, p.pct * 100) + "%", background: a.hue } })),
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${p.done} of ${p.total} topics practised`), h("span", { class: "small muted" }, `${p.mastered} mastered · ${p.touched} started`)), h("div", { class: "bar" }, h("i", { style: { width: (p.pct * 100) + "%", background: a.hue } })),
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => openLesson(a.id, nt.topic) }, icon("play"), (topicState(nt.key).status === "new" ? "Start: " : "Continue: ") + nt.topic))));
   const acts = [
     { ic: "target", t: "Applied challenge", d: a.kind === "pedagogy" ? "A real situation. Say what you'd do and why." : "Work through a real problem out loud, step by step.", f: () => AppliedChallenge({ acad: a.id }) },
@@ -4988,8 +4994,10 @@ function aiEstimateNote() { return h("p", { class: "small muted" }, "Levels here
 
 ROUTES.level = view => {
   const L = Level, st = L.st, o = L.overall(), pl = st.placement;
-  view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "English level"), h("h1", null, o == null ? "Let's find your real level" : `Your English: about ${lvLabel(o)}`)));
-  view.append(aiEstimateNote());
+  view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "English level"), h("h1", null, "English level")));
+  const measured = L.assessed(), nMeas = LSKILLS.filter(([k]) => L.count(k)).length;
+  view.append(h("div", { class: "panel lvnow" }, h("b", { class: "lvbig" + (o == null ? " none" : "") }, o == null ? "?" : lvLabel(o)), h("span", { style: { minWidth: 0 } }, h("b", null, o == null ? "Not measured yet" : measured ? "Your measured level, overall" : nMeas ? "An early estimate" : "A level you chose, not measured"),
+    h("span", { class: "small muted", style: { display: "block" } }, o == null ? "Take the level test and each skill gets its own level. Until then, nothing here is a result." : measured ? "An AI estimate from your own answers, not an official certificate." : nMeas ? `Only ${nMeas} of ${LSKILLS.length} skills have any evidence so far. Finish the level test for a real result.` : "Activities start here. Take the level test to replace it with a real result."))));
   if (!pl?.done) {
     const doneN = PLACEMENT.filter(s => pl?.sections?.[s.id]).length;
     view.append(h("section", { class: "hero" }, h("div", { class: "stack", style: { gap: "8px", position: "relative", zIndex: 1 } }, h("span", { class: "eyebrow", style: { color: "var(--hero-muted)" } }, "Placement assessment · about 20 minutes"), h("h2", null, doneN ? `${doneN} of 6 parts done. Keep going when you're ready.` : "Six short parts. No pressure, no official grade."), h("p", null, "Vocabulary, grammar, reading, listening, writing and speaking are measured separately, so each skill gets its own level. You can stop and continue later.")),
@@ -5002,8 +5010,8 @@ ROUTES.level = view => {
   sk.append(scale);
   LSKILLS.forEach(([k, l]) => {
     const v = L.value(k), n = L.count(k), g = st.goals[k] != null ? st.goals[k] : goal;
-    sk.append(h("div", { class: "lvrow" }, h("span", { class: "small" }, l, h("br"), h("span", { class: "muted", style: { fontSize: ".75rem" } }, v == null ? "not measured yet" : n ? `${n} piece${n > 1 ? "s" : ""} of evidence` : "your provisional choice")),
-      h("div", { class: "lvtrack" }, h("i", { class: "fill", style: { width: v == null ? "0" : ((v / 10) * 100) + "%" } }), h("i", { class: "goal", title: "Goal " + LV[g], style: { left: ((g / 10) * 100) + "%" } })), h("b", { class: "mono" }, v == null ? "–" : lvLabel(v))));
+    sk.append(h("div", { class: "lvrow" }, h("span", { class: "small" }, l, h("br"), h("span", { class: "muted", style: { fontSize: ".75rem" } }, v == null ? "not measured yet" : n ? `${n} piece${n > 1 ? "s" : ""} of evidence` : "level you chose, not measured")),
+      h("div", { class: "lvtrack" + (v == null ? " none" : n ? "" : " chosen") }, v == null ? "" : h("i", { class: "fill", style: { width: ((v / 10) * 100) + "%" } }), v == null ? "" : h("i", { class: "goal", title: "Goal " + LV[g], style: { left: ((g / 10) * 100) + "%" } })), h("b", { class: "mono" }, v == null ? "–" : lvLabel(v))));
   });
   sk.append(h("div", { class: "lvrow" }, h("span", { class: "small" }, "Pronunciation", h("br"), h("span", { class: "muted", style: { fontSize: ".75rem" } }, "not measured")), h("span", { class: "small muted", style: { gridColumn: "2 / 4" } }, "FluentMind receives your speech as text, not audio, so it can't judge pronunciation honestly.")));
   view.append(sk);
@@ -5016,11 +5024,11 @@ ROUTES.level = view => {
   const hist = st.history.slice(-6).reverse();
   view.append(h("div", { class: "panel stack" }, h("h3", null, "Evidence of level changes"), hist.length ? hist.map(x => h("div", { class: "row between small", style: { flexWrap: "nowrap" } }, h("span", null, h("b", null, (LSKILLS.find(s => s[0] === x.skill) || [0, x.skill])[1]), ` ${x.from} → ${x.to}`), h("span", { class: "muted" }, `${new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · after ${x.note}`))) : h("p", { class: "small muted" }, "Levels only move when several pieces of evidence agree: test sections and the skill levels your coach sees in your sessions. Finishing lessons alone never promotes you.")));
   // pathway practice
-  const cur = o ?? 4;
-  view.append(h("div", { class: "section-h" }, h("h2", null, "Practise by level"), h("span", { class: "small muted" }, "Your band is open first")));
+  const cur = o; /* null until measured or chosen: no band is marked as his */
+  view.append(h("div", { class: "section-h" }, h("h2", null, "Practise by level"), h("span", { class: "small muted" }, cur == null ? "All open. Take the level test to see where you are" : "All open. Your band is shown first")));
   PATHWAY.forEach((b, i) => {
-    const mine = cur >= b.min && (i === PATHWAY.length - 1 || cur < PATHWAY[i + 1].min);
-    view.append(h("details", { class: "panel flat", open: mine ? true : null, style: { padding: "6px 8px" } }, h("summary", { class: "row between", style: { cursor: "pointer", padding: "10px", listStyle: "none" } }, h("span", null, h("b", null, b.band + " · " + b.name)), mine ? h("span", { class: "pill chalk" }, "Your level") : cur > b.min + 3 ? h("span", { class: "pill" }, "Review") : h("span", { class: "pill" }, "Stretch")),
+    const mine = cur != null && cur >= b.min && (i === PATHWAY.length - 1 || cur < PATHWAY[i + 1].min);
+    view.append(h("details", { class: "panel flat", open: mine ? true : null, style: { padding: "6px 8px" } }, h("summary", { class: "row between", style: { cursor: "pointer", padding: "10px", listStyle: "none" } }, h("span", null, h("b", null, b.band + " · " + b.name)), cur == null ? "" : mine ? h("span", { class: "pill chalk" }, measured ? "Your level" : "Level you chose") : cur > b.min ? h("span", { class: "pill" }, "Review") : h("span", { class: "pill" }, "Stretch")),
       h("div", { class: "row", style: { padding: "4px 10px 12px" } }, b.items.map(it => h("button", { class: "chip", type: "button", onclick: () => LevelPractice({ focus: it, band: b.band }) }, icon(QUIZ_FOCUS.test(it) ? "check" : "mic"), it)))));
   });
   // controls
@@ -5916,7 +5924,7 @@ ROUTES.visual = view => {
   const counts = Object.fromEntries(V_STAGES.map(([k]) => [k, 0])); all.forEach(x => counts[vStage(x.id)]++);
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Visual Everyday English"), h("h1", null, "See it. Say it. Use it.")));
   const P = vDailyPlan();
-  view.append(h("section", { class: "hero" }, h("div", { class: "stack", style: { gap: "8px", position: "relative", zIndex: 1 } }, h("span", { class: "eyebrow", style: { color: "var(--hero-muted)" } }, `Today · pitched at ${lvLabel(vLevel())}`), h("h2", null, `${P.newObjs.length + P.newActs.length} new, 1 comparison, a scene${P.review.length ? ` and ${P.review.length} to review` : ""}`), h("p", null, "Look first, then reveal the English, hear it, say it, and use it in your own sentence. Words come back later in different forms.")),
+  view.append(h("section", { class: "hero" }, h("div", { class: "stack", style: { gap: "8px", position: "relative", zIndex: 1 } }, h("span", { class: "eyebrow", style: { color: "var(--hero-muted)" } }, Level.known() ? `Today · for your level, ${lvLabel(vLevel())}` : "Today · starting with everyday basics"), h("h2", null, `${P.newObjs.length + P.newActs.length} new, 1 comparison, a scene${P.review.length ? ` and ${P.review.length} to review` : ""}`), h("p", null, "Look first, then reveal the English, hear it, say it, and use it in your own sentence. Words come back later in different forms.")),
     h("div", { class: "row", style: { position: "relative", zIndex: 1 } }, h("button", { class: "btn primary", type: "button", onclick: VDaily }, icon("play"), "Start today's session"), due.length ? h("button", { class: "btn glass", type: "button", onclick: () => VReview() }, `Review ${due.length}`) : "")));
   view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("h3", null, "Your words and actions"), h("span", { class: "small muted" }, `${all.length} in the library`)), h("div", { class: "row", style: { gap: "14px" } }, V_STAGES.map(([k, l]) => h("span", { class: "vst " + k }, h("i"), `${l}: ${counts[k]}`))), h("p", { class: "small muted" }, "Mastered needs correct use in your own sentences on separate days. Viewing a card only counts as introduced.")));
   let tab = S.recent.vtab || "actions";
@@ -6009,7 +6017,7 @@ ROUTES.math = view => {
   view.append(gradeBar(() => route()));
   const tot = MATH_TOPICS.filter(t => mInGrade(t)); const sec = tot.filter(t => ["secure", "mastered"].includes(mStatus(t.id))).length, mas = tot.filter(t => mStatus(t.id) === "mastered").length;
   const last = MS().last && MTOP[MS().last];
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${sec} of ${tot.length} topics secure${g ? " in Grade " + g : ""}`), h("span", { class: "small muted" }, `${mas} mastered`)), h("div", { class: "bar" }, h("i", { style: { width: Math.max(1, sec / Math.max(1, tot.length) * 100) + "%" } })),
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${sec} of ${tot.length} topics secure${g ? " in Grade " + g : ""}`), h("span", { class: "small muted" }, `${mas} mastered`)), h("div", { class: "bar" }, h("i", { style: { width: (sec / Math.max(1, tot.length) * 100) + "%" } })),
     h("p", { class: "small muted" }, "Progress only counts what you show: correct answers and clear explanations. Opening a topic marks it Explored, never Mastered."),
     h("div", { class: "row" }, last ? h("button", { class: "btn primary", type: "button", onclick: () => openMath(last.id) }, icon("play"), "Continue: " + last.t) : "", h("button", { class: last ? "btn" : "btn primary", type: "button", onclick: () => MathDiagnostic("all") }, icon("target"), g ? `Diagnostic: Grade ${g}` : "Quick diagnostic"))));
   // search + filters
@@ -6029,7 +6037,7 @@ ROUTES.math = view => {
       return;
     }
     host.replaceChildren(h("div", { class: "section-h" }, h("h2", null, "Branches")),
-      h("div", { class: "grid-acts" }, MATH_BRANCHES.map(b => { const s = branchStats(b, g); const d = MS().diag[b.id]; return h("a", { class: "act", href: "#mb-" + b.id, style: { textDecoration: "none", color: "inherit" } }, brTile(b), h("span", { style: { minWidth: 0 } }, h("h3", null, `${b.id} · ${b.name}`), h("p", null, b.d), h("div", { class: "bar", style: { marginTop: "10px" } }, h("i", { style: { width: Math.max(2, s.pct * 100) + "%", background: b.hue } })), h("span", { class: "small muted" }, s.total ? `${s.c.secure + s.c.mastered} of ${s.total} secure · ${s.c.mastered} mastered${d ? ` · diagnostic ${d.right}/${d.n}` : ""}` : `No topics in Grade ${g}`))); })));
+      h("div", { class: "grid-acts" }, MATH_BRANCHES.map(b => { const s = branchStats(b, g); const d = MS().diag[b.id]; return h("a", { class: "act", href: "#mb-" + b.id, style: { textDecoration: "none", color: "inherit" } }, brTile(b), h("span", { style: { minWidth: 0 } }, h("h3", null, `${b.id} · ${b.name}`), h("p", null, b.d), h("div", { class: "bar", style: { marginTop: "10px" } }, h("i", { style: { width: (s.pct * 100) + "%", background: b.hue } })), h("span", { class: "small muted" }, s.total ? `${s.c.secure + s.c.mastered} of ${s.total} secure · ${s.c.mastered} mastered${d ? ` · diagnostic ${d.right}/${d.n}` : ""}` : `No topics in Grade ${g}`))); })));
   };
   q.addEventListener("input", draw); draw();
   view.append(h("div", { class: "section-h" }, h("h2", null, "Interactive tools"), h("span", { class: "small muted" }, "Move the sliders, watch the maths change")));
@@ -6041,7 +6049,7 @@ function branchPage(view, b) {
   const g = grade(); const s = branchStats(b, g); const d = MS().diag[b.id];
   view.append(h("div", { class: "row", style: { paddingTop: "8px", gap: "16px", flexWrap: "nowrap", alignItems: "flex-start" } }, brTile(b, 56), h("div", { style: { minWidth: 0 } }, h("a", { class: "eyebrow", href: "#math", style: { textDecoration: "none" } }, "Math Academy · Branch " + b.id), h("h1", null, b.name), h("p", { class: "muted" }, b.d))));
   view.append(gradeBar(() => route()));
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${s.c.secure + s.c.mastered} of ${s.total} topics secure`), h("span", { class: "small muted" }, `${s.c.mastered} mastered · ${s.c.practising} practising · ${s.c.explored} explored`)), h("div", { class: "bar" }, h("i", { style: { width: Math.max(1, s.pct * 100) + "%", background: b.hue } })),
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${s.c.secure + s.c.mastered} of ${s.total} topics secure`), h("span", { class: "small muted" }, `${s.c.mastered} mastered · ${s.c.practising} practising · ${s.c.explored} explored`)), h("div", { class: "bar" }, h("i", { style: { width: (s.pct * 100) + "%", background: b.hue } })),
     d ? h("p", { class: "small" }, h("b", null, "Last diagnostic: "), `${d.right} of ${d.n} right, ${new Date(d.at).toLocaleDateString()}. ${d.band ? "Secure up to " + MATH_LEVELS[d.band] + " level." : "Start with Foundation topics."}`) : h("p", { class: "small muted" }, "Not sure where to start? A short diagnostic suggests the topics to work on first."),
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => MathDiagnostic(b.id) }, icon("target"), d ? "Retake diagnostic" : "Take the diagnostic"), d?.miss?.length ? h("button", { class: "btn", type: "button", onclick: () => openMath(d.miss[0]) }, icon("play"), "Start with: " + MTOP[d.miss[0]].t) : "")));
   let by = lsGet("fm.mathBy", "grade");
@@ -6505,7 +6513,7 @@ ROUTES.reallife = view => {
   const done = RL_SITS.filter(s => rlState(s.id) !== "new").length, conf = RL_SITS.filter(s => rlState(s.id) === "confident").length;
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Real-Life English"), h("h1", null, "Everyday situations, real conversations."),
     h("p", { class: "muted", style: { maxWidth: "62ch" } }, `${RL_SITS.length} situations from daily life, work, school and life in the UAE. Prepare the language, then talk it through with the other person, played by the AI. Use your voice or type, then get feedback, a better version of what you said, and a quick review.`)));
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${RL_SITS.length} situations practised`), h("span", { class: "small muted" }, `${conf} confident`)), h("div", { class: "bar" }, h("i", { style: { width: Math.max(1, done / RL_SITS.length * 100) + "%" } })),
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${RL_SITS.length} situations practised`), h("span", { class: "small muted" }, `${conf} confident`)), h("div", { class: "bar" }, h("i", { style: { width: (done / RL_SITS.length * 100) + "%" } })),
     h("p", { class: "small muted" }, "A situation becomes Confident when you score 7.5 or more at Natural or Challenging difficulty."),
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { const pool = RL_SITS.filter(s => rlState(s.id) !== "confident"); const s = pool[Math.floor(Math.random() * pool.length)] || RL_SITS[0]; openSituation(s.id); } }, icon("shuffle"), "Surprise situation"), h("button", { class: "btn", type: "button", onclick: () => go("rl-I") }, icon("target"), "Life in the UAE"))));
   const q = h("input", { class: "field", type: "search", placeholder: "Search: bank, landlord, doctor, refund…", "aria-label": "Search situations" });
@@ -6513,7 +6521,7 @@ ROUTES.reallife = view => {
   const draw = () => {
     const words = norm(q.value).split(" ").filter(Boolean);
     if (words.length) { const list = RL_SITS.filter(s => words.every(w => norm(s.t + " " + s.who + " " + RLC[s.c].name + " " + RLC[s.c].d).includes(w))); host.replaceChildren(h("div", { class: "section-h" }, h("h2", null, `${list.length} situation${list.length === 1 ? "" : "s"}`)), list.length ? h("div", { class: "panel flat stack", style: { gap: "2px", padding: "6px" } }, list.map(s => rlRow(s, true))) : h("div", { class: "empty" }, "No situation matches. Try a simpler word.")); return; }
-    host.replaceChildren(h("div", { class: "section-h" }, h("h2", null, "Categories")), h("div", { class: "grid-acts" }, RL_CATS.map(c => { const ss = RL_SITS.filter(s => s.c === c.id), d = ss.filter(s => rlState(s.id) !== "new").length; return h("a", { class: "act", href: "#rl-" + c.id, style: { textDecoration: "none", color: "inherit" } }, rlTile(c), h("span", { style: { minWidth: 0 } }, h("h3", null, `${c.id} · ${c.name}`), h("p", null, c.d), h("div", { class: "bar", style: { marginTop: "10px" } }, h("i", { style: { width: Math.max(2, d / ss.length * 100) + "%", background: c.hue } })), h("span", { class: "small muted" }, `${d} of ${ss.length} practised`))); })));
+    host.replaceChildren(h("div", { class: "section-h" }, h("h2", null, "Categories")), h("div", { class: "grid-acts" }, RL_CATS.map(c => { const ss = RL_SITS.filter(s => s.c === c.id), d = ss.filter(s => rlState(s.id) !== "new").length; return h("a", { class: "act", href: "#rl-" + c.id, style: { textDecoration: "none", color: "inherit" } }, rlTile(c), h("span", { style: { minWidth: 0 } }, h("h3", null, `${c.id} · ${c.name}`), h("p", null, c.d), h("div", { class: "bar", style: { marginTop: "10px" } }, h("i", { style: { width: (d / ss.length * 100) + "%", background: c.hue } })), h("span", { class: "small muted" }, `${d} of ${ss.length} practised`))); })));
   };
   q.addEventListener("input", draw); draw();
 };
@@ -6968,7 +6976,7 @@ const School = {
   passed(n) { return !!this.st.stages[n]?.passedAt; },
   unlocked(n) { return true; }, /* v26: every stage is open; the mastery check is a goal, not a gate */
   current() { for (const st of SCHOOL_STAGES) if (!this.passed(st.id)) return st; return SCHOOL_STAGES[SCHOOL_STAGES.length - 1]; },
-  status(n) { return this.passed(n) ? "done" : this.unlocked(n) ? "current" : "locked"; },
+  status(n) { return this.passed(n) ? "done" : n === this.current().id ? "current" : "open"; }, /* only one stage is "here"; the others are simply open */
   sitsDone(n) { const x = this.stage(n).sits; return Object.keys(x).filter(k => x[k].n > 0).length; },
   roleplays(n) { const R = RLstore(); return SCHOOL_STAGES[n - 1].sits.filter(s => (R[s.id]?.n || 0) > 0).length; },
   /* what is still needed before the mastery check, in plain words */
@@ -6987,7 +6995,7 @@ const School = {
     return parts.reduce((a, b) => a + b, 0) / parts.length * 0.9;
   },
   overall() { return SCHOOL_STAGES.reduce((s, st) => s + this.progress(st.id), 0) / SCHOOL_STAGES.length; },
-  nextStep(n) { const t = this.todo(n); return t.length ? t[0] : ["check", "Take the mastery check to unlock the next stage"]; },
+  nextStep(n) { const t = this.todo(n); return t.length ? t[0] : ["check", "Take the mastery check, then move to the next stage"]; },
 };
 const plain = p => p.replace(/[\[\]]/g, "");
 const sayBtn = (t, label) => Voice.canSpeak ? h("button", { class: label ? "btn sm" : "linkbtn", type: "button", "aria-label": "Listen", onclick: () => Voice.speak(t).catch(() => {}) }, icon("speaker"), label || "") : "";
@@ -6996,17 +7004,17 @@ const sayBtn = (t, label) => Voice.canSpeak ? h("button", { class: label ? "btn 
 ROUTES.school = view => {
   const cur = School.current(), done = SCHOOL_STAGES.filter(s => School.passed(s.id)).length;
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "School English Mastery Map"), h("h1", null, "From the staffroom to the leadership table."),
-    h("p", { class: "muted", style: { maxWidth: "64ch" } }, "Eight stages of real school English, from daily small talk to leading professional discussions. Each stage unlocks when you show real mastery: you think, speak, role-play and pass a mastery check.")));
+    h("p", { class: "muted", style: { maxWidth: "64ch" } }, "Eight stages of real school English, from daily small talk to leading professional discussions. All stages are open, so start anywhere. The order is a suggestion, and the mastery check shows when you are ready to move on.")));
   view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${SCHOOL_STAGES.length} stages mastered`), h("span", { class: "small muted" }, Math.round(School.overall() * 100) + "% of the journey")),
-    h("div", { class: "bar" }, h("i", { style: { width: Math.max(1, School.overall() * 100) + "%" } })),
+    h("div", { class: "bar" }, h("i", { style: { width: (School.overall() * 100) + "%" } })),
     h("p", { class: "small" }, h("b", null, "Next: "), `Stage ${cur.id}, ${cur.short}. ${School.nextStep(cur.id)[1]}.`),
-    h("div", { class: "row" }, h("a", { class: "btn primary", href: "#school-" + cur.id }, icon("play"), School.passed(cur.id) ? "Review the final stage" : "Continue stage " + cur.id), h("a", { class: "btn", href: "#study" }, icon("sun"), "Start today's study"))));
-  view.append(h("div", { class: "spath", role: "list" }, SCHOOL_STAGES.map(st => {
+    h("div", { class: "row" }, h("a", { class: "btn primary", href: "#school-" + cur.id }, icon("play"), School.passed(cur.id) ? "Review the final stage" : (School.progress(cur.id) > 0 ? "Continue stage " : "Start stage ") + cur.id), h("a", { class: "btn", href: "#study" }, icon("sun"), "Start today's study"))));
+  view.append(h("div", { class: "spath" }, SCHOOL_STAGES.map(st => {
     const s = School.status(st.id), p = School.progress(st.id);
-    const inner = [h("span", { class: "snode " + s, "aria-hidden": "true" }, s === "done" ? icon("check") : s === "locked" ? icon("lock") : String(st.id)),
-      h("span", { class: "sbody" }, h("span", { class: "eyebrow" }, "Stage " + st.id + (s === "current" ? " · You are here" : s === "done" ? " · Mastered" : " · Locked")), h("b", null, st.name), h("span", { class: "small muted" }, s === "locked" ? `Unlocks when you pass the stage ${st.id - 1} mastery check.` : st.d),
-        s !== "locked" ? h("span", { class: "bar", style: { marginTop: "6px" } }, h("i", { style: { width: Math.max(2, p * 100) + "%" } })) : "")];
-    return s === "locked" ? h("div", { class: "sstage locked", role: "listitem", "aria-disabled": "true" }, ...inner) : h("a", { class: "sstage " + s, role: "listitem", href: "#school-" + st.id }, ...inner);
+    const inner = [h("span", { class: "snode " + s, "aria-hidden": "true" }, s === "done" ? icon("check") : String(st.id)),
+      h("span", { class: "sbody" }, h("span", { class: "eyebrow" }, "Stage " + st.id + (s === "current" ? " · You are here" : s === "done" ? " · Mastered" : p > 0 ? " · Open, " + Math.round(p * 100) + "% ready" : " · Open")), h("b", null, st.name), h("span", { class: "small muted" }, st.d),
+        p > 0 ? h("span", { class: "bar", style: { marginTop: "6px" } }, h("i", { style: { width: (p * 100) + "%" } })) : "")];
+    return h("a", { class: "sstage " + s, href: "#school-" + st.id, "aria-current": s === "current" ? "step" : null }, ...inner);
   })));
 };
 
@@ -7014,16 +7022,10 @@ ROUTES.school = view => {
 SCHOOL_STAGES.forEach(st => { ROUTES["school-" + st.id] = view => stageView(view, st); });
 function stageView(view, st) {
   const n = st.id;
-  if (false) { /* v26: stages are never locked */
-    view.append(h("a", { class: "eyebrow", href: "#school", style: { textDecoration: "none" } }, "← School English Mastery Map"), h("h1", null, "Stage " + n + ": " + st.name),
-      h("div", { class: "notice" }, icon("lock"), h("span", null, `This stage is locked. Pass the stage ${n - 1} mastery check first. `, h("a", { href: "#school-" + (n - 1) }, "Go to stage " + (n - 1)))),
-      h("div", { class: "panel stack" }, h("h3", null, "What you'll learn here"), h("ul", null, st.objectives.map(o => h("li", null, o)))));
-    return;
-  }
   const g = School.stage(n), todo = School.todo(n), passed = School.passed(n);
   view.append(h("div", { style: { paddingTop: "8px" } }, h("a", { class: "eyebrow", href: "#school", style: { textDecoration: "none" } }, "School English Mastery Map · Stage " + n), h("h1", null, st.name), h("p", { class: "muted", style: { maxWidth: "62ch" } }, st.d)));
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, passed ? "Mastered" : Math.round(School.progress(n) * 100) + "% ready for the mastery check"), h("span", { class: "pill " + (passed ? "good" : "chalk") }, passed ? "Stage passed" : "In progress")),
-    h("div", { class: "bar" }, h("i", { style: { width: Math.max(2, School.progress(n) * 100) + "%" } })),
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, passed ? "Mastered" : School.progress(n) > 0 ? Math.round(School.progress(n) * 100) + "% ready for the mastery check" : "Not started yet"), h("span", { class: "pill " + (passed ? "good" : School.progress(n) > 0 ? "chalk" : "") }, passed ? "Stage passed" : School.progress(n) > 0 ? "In progress" : "Not started")),
+    h("div", { class: "bar" }, h("i", { style: { width: (School.progress(n) * 100) + "%" } })),
     passed ? h("p", { class: "small muted" }, `Passed on ${new Date(g.passedAt).toLocaleDateString("en-GB")}. You can practise everything again at any time.`) : h("div", { class: "stack", style: { gap: "4px" } }, h("span", { class: "small" }, h("b", null, "Before the mastery check:")), todo.length ? todo.map(([, t]) => h("span", { class: "small" }, "○ " + t)) : h("span", { class: "small" }, "✓ Everything is done. You're ready.")),
     h("div", { class: "row" }, h("button", { class: "btn " + (todo.length ? "" : "primary"), type: "button", disabled: todo.length && !passed ? true : null, onclick: () => MasteryCheck(n) }, icon("trophy"), passed ? "Take the check again" : "Mastery check"), !passed && todo.length ? h("button", { class: "btn primary", type: "button", onclick: () => runTodo(n, todo[0][0]) }, icon("play"), "Next step") : "")));
   // 1. objectives
@@ -7050,7 +7052,7 @@ function stageView(view, st) {
         h("span", { class: "row", style: { gap: "6px", flexWrap: "nowrap" } }, h("button", { class: "btn sm", type: "button", onclick: () => ThinkSpeak(s.id) }, icon("bulb"), "Think and speak"), h("button", { class: "btn sm ghost", type: "button", onclick: () => openSituation(s.id) }, icon("chat"), "Role-play"))); })));
   // 6. checks history
   if (g.checks?.length) view.append(h("div", { class: "section-h" }, h("h2", null, "Mastery check history")), h("div", { class: "panel" }, g.checks.slice(-5).reverse().map(c => h("div", { class: "ex" }, h("span", { class: "k" }, new Date(c.at).toLocaleDateString("en-GB")), h("span", null, `Language ${c.quiz}/${SC_PASS.of} · Speaking ${fm(rd(c.speak, 1))}/10 · ${c.passed ? "Passed" : "Not yet"}`)))));
-  view.append(h("div", { class: "row", style: { justifyContent: "space-between" } }, n > 1 ? h("a", { class: "btn ghost", href: "#school-" + (n - 1) }, "← Stage " + (n - 1)) : h("span"), n < 8 ? h(School.unlocked(n + 1) ? "a" : "span", { class: "btn ghost", href: School.unlocked(n + 1) ? "#school-" + (n + 1) : null, "aria-disabled": School.unlocked(n + 1) ? null : "true" }, School.unlocked(n + 1) ? "Stage " + (n + 1) + " →" : "Stage " + (n + 1) + " is locked") : h("span")));
+  view.append(h("div", { class: "row", style: { justifyContent: "space-between" } }, n > 1 ? h("a", { class: "btn ghost", href: "#school-" + (n - 1) }, "← Stage " + (n - 1)) : h("span"), n < 8 ? h("a", { class: "btn ghost", href: "#school-" + (n + 1) }, "Stage " + (n + 1) + " →") : h("span")));
 }
 function runTodo(n, k) { const st = SCHOOL_STAGES[n - 1];
   if (k === "lr") return ListenRepeat(n); if (k === "fill") return FillPatterns(n); if (k === "quiz") return ChooseExpr(n);
@@ -7264,7 +7266,7 @@ ROUTES.study = view => {
   setCleanup(() => {});
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Today's lesson · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })), h("h1", null, done >= steps.length ? "Today's lesson is done. Well done!" : "Your lesson for today"),
     h("p", { class: "muted" }, `One lesson a day, about ${S.profile.settings.minutes || 30} minutes: the next part of your path, your due reviews, and School English stage ${cur.id} (${cur.short}). The order is a suggestion: open any step, skip or repeat it.`)));
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${steps.length} steps done`), h("a", { class: "small", href: "#school-" + cur.id }, "Stage " + cur.id)), h("div", { class: "bar" }, h("i", { style: { width: Math.max(2, done / steps.length * 100) + "%" } }))));
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${steps.length} steps done`), h("a", { class: "small", href: "#school-" + cur.id }, "Stage " + cur.id)), h("div", { class: "bar" }, h("i", { style: { width: (done / steps.length * 100) + "%" } }))));
   const nextI = steps.findIndex(s => !d.done[s.k]);
   view.append(h("div", { class: "missions" }, steps.map((s, i) => { const [t, ic] = STUDY_STEPS[s.k]; const ok = !!d.done[s.k];
     return h("button", { class: "mission" + (ok ? " done" : ""), type: "button", onclick: () => s.run() }, h("span", { class: "mi" }, icon(ok ? "check" : ic)), h("span", null, h("div", { class: "eyebrow" }, `Step ${i + 1}` + (i === nextI ? " · Next" : "")), h("b", null, t), h("div", { class: "small muted" }, s.d)), h("span", { class: "pill " + (ok ? "good" : i === nextI ? "chalk" : "") }, ok ? "Done" : i === nextI ? "Start" : "")); })));
@@ -7278,8 +7280,8 @@ NAV_GROUPS[0][1].push("school");
 if (typeof MAP !== "undefined") MAP[0][1].unshift({ n: "Today's study", go: "study", s: "ai", mic: 1, d: "One guided daily session chosen from your current stage, due reviews and time: vocabulary, key sentences, listening, a speaking challenge, a school situation and a short check.", k: "daily study start today session plan" }, { n: "School English Mastery Map", go: "school", s: "ai", mic: 1, d: "Eight stages from daily school talk to leadership discussions, all open, each with a mastery check. Thinking prompts, sentence starters, listening, AI role-play.", k: "school classroom parents meetings hod colleagues map stages mastery" });
 /* ============ Start here: goal + placement, then a step-by-step path built from his level ============
    #start  : first page until he has a level (placement test or a level he chooses) and a goal.
-   #path   : parts in order from his level to his target. Each part has two steps; the next part opens
-             when both are done. Finished parts stay open to revisit. Levels are AI estimates, not CEFR results. */
+   #path   : parts in order from his level to his target. Each part has two steps; every part
+             is open and the order is a suggestion. Levels are AI estimates, not CEFR results. */
 const PATH_WHY = [["school", "Speak confidently at school"], ["interview", "Job interviews"], ["teach", "Teach maths in clear English"], ["daily", "Daily life in the UAE"], ["parents", "Talk with parents"]];
 const PathP = {
   get st() { const p = S.profile; p.path = p.path || {}; p.path.parts = p.path.parts || {}; return p.path; },
@@ -7299,7 +7301,7 @@ const PathP = {
   rec(p) { return this.st.parts[this.key(p.band, p.focus)] || {}; },
   done(p) { const r = this.rec(p); return !!(r.a && r.b); },
   current() { const pl = this.plan(); const i = pl.findIndex(p => !this.done(p)); return i; },
-  mark(p, step, extra) { const k = this.key(p.band, p.focus); const r = this.st.parts[k] = this.st.parts[k] || {}; r[step] = Date.now(); if (extra) Object.assign(r, extra); if (r.a && r.b && !r.done) { r.done = Date.now(); toast("Part complete: " + p.focus + ". The next part is open.", "check"); } Store.save("profile"); },
+  mark(p, step, extra) { const k = this.key(p.band, p.focus); const r = this.st.parts[k] = this.st.parts[k] || {}; r[step] = Date.now(); if (extra) Object.assign(r, extra); if (r.a && r.b && !r.done) { r.done = Date.now(); toast("Part complete: " + p.focus + ". Next: the following part, or any part you like.", "check"); } Store.save("profile"); },
   ready() { return Level.known() && this.plan().length > 0; },
 };
 /* the two steps of a part */
@@ -7314,7 +7316,7 @@ function runPathStep(p, step) {
 
 ROUTES.start = view => {
   const L = Level, st = L.st, pl = st.placement || {}, P = PathP.st, doneN = PLACEMENT.filter(s => pl.sections?.[s.id]).length;
-  view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Start here"), h("h1", null, "Welcome, " + (S.profile.name || "Khaled") + ". Let's set your starting point."), h("p", { class: "muted" }, "Three steps: choose your goal, find your level, then follow your path one part at a time.")));
+  view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Start here"), h("h1", null, "Welcome, " + (S.profile.name || "Khaled") + ". Let's set your starting point."), h("p", { class: "muted" }, "Three steps: choose your goal, find your level, then follow your path one part at a time. All parts are open.")));
   const stepHead = (n, title, ok) => h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("h2", null, n + ". " + title), ok ? h("span", { class: "pill good" }, icon("check"), "Done") : "");
   /* 1. goal */
   const seg = (opts, val, on, label) => { const s = h("div", { class: "seg", role: "group", "aria-label": label }, opts.map(([v, l]) => h("button", { type: "button", "aria-pressed": String(v === val), onclick: e => { $$("button", s).forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); on(v); } }, l))); return s; };
@@ -7339,7 +7341,7 @@ ROUTES.start = view => {
   const preview = can ? PathP.build() : [];
   view.append(h("div", { class: "panel stack" }, stepHead(3, "Your step-by-step path", PathP.ready()),
     !can ? h("p", { class: "muted" }, "Save your goal and find your level first. Your path is then built from your level up to " + (st.target || "C1") + ".")
-      : h("p", null, `From ${lvLabel(L.overall())} to ${st.target || "C1"}: ${preview.length} parts in order, ${[...new Set(preview.map(x => x.band))].join(" then ")}. Each part has two short steps, and the next part opens when you finish.`),
+      : h("p", null, `From ${lvLabel(L.overall())} to ${st.target || "C1"}: ${preview.length} parts in order, ${[...new Set(preview.map(x => x.band))].join(" then ")}. Each part has two short steps. All parts are open and the order is a suggestion.`),
     can ? h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { P.plan = preview; P.builtAt = Date.now(); P.builtFrom = lvLabel(L.overall()); Store.save("profile"); go("path"); } }, icon("path"), PathP.ready() ? "Rebuild my path from my level now" : "Build my path"), PathP.ready() ? h("a", { class: "btn", href: "#path" }, "Open my path") : "") : ""));
   if (!PathP.ready()) view.append(h("p", { class: "small muted", style: { textAlign: "center" } }, h("button", { class: "linkbtn small", type: "button", onclick: () => { P.skipped = Date.now(); Store.save("profile"); go("today"); } }, "Skip for now and go to Today")));
 };
@@ -7625,7 +7627,7 @@ ROUTES.interview = view => {
   const bank = IVbank(), done = bank.filter(x => ivState(x.id) !== "new").length, rev = bank.filter(x => ivState(x.id) === "revise").length, conf = bank.filter(x => ivState(x.id) === "confident").length;
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Job interview practice"), h("h1", null, "Prepare for any school interview."),
     h("p", { class: "muted", style: { maxWidth: "64ch" } }, `${bank.length} teacher interview questions for international schools in the UAE, in ${Object.keys(IV_CATS).length} categories. Find a question, prepare it, build your own answer, then practise with Nada, who asks follow-up questions like a real interviewer.`)));
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${bank.length} questions practised`), h("span", { class: "small muted" }, `${conf} confident · ${rev} need revision`)), h("div", { class: "bar" }, h("i", { style: { width: Math.max(1, done / bank.length * 100) + "%" } })),
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${bank.length} questions practised`), h("span", { class: "small muted" }, `${conf} confident · ${rev} need revision`)), h("div", { class: "bar" }, h("i", { style: { width: (done / bank.length * 100) + "%" } })),
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => IVRun({ qs: ivPick({ n: 5 }), who: "panel", title: "Smart practice" }) }, icon("spark"), "Smart practice (5 questions)"),
       h("button", { class: "btn", type: "button", onclick: ivSimSetup }, icon("mic"), "Full interview simulation"),
       rev ? h("button", { class: "btn", type: "button", onclick: () => IVRun({ qs: ivPick({ n: 5, mode: "revision" }), who: "panel", title: "Revision" }) }, icon("replay"), `Revise weak answers (${rev})`) : "",
@@ -7636,7 +7638,7 @@ ROUTES.interview = view => {
     notes.length ? h("p", { class: "small muted" }, "From your last interviews, work on: " + notes.join(" · ")) : ""));
   view.append(h("div", { class: "section-h" }, h("h2", null, "Interview categories")));
   view.append(h("div", { class: "grid-acts" }, Object.entries(IV_CATS).map(([c, C]) => { const s = ivCatStats(c); return h("a", { class: "act", href: "#ivbank-" + c, style: { textDecoration: "none", color: "inherit" } }, ivTile(C.icon),
-    h("span", { style: { minWidth: 0 } }, h("h3", null, C.n), h("p", null, C.d), h("div", { class: "bar", style: { marginTop: "8px" } }, h("i", { style: { width: Math.max(2, s.done / Math.max(1, s.total) * 100) + "%" } })), h("span", { class: "small muted" }, `${s.total} questions · ${s.done} practised${s.revise ? " · " + s.revise + " to revise" : ""}`))); })));
+    h("span", { style: { minWidth: 0 } }, h("h3", null, C.n), h("p", null, C.d), h("div", { class: "bar", style: { marginTop: "8px" } }, h("i", { style: { width: (s.done / Math.max(1, s.total) * 100) + "%" } })), h("span", { class: "small muted" }, `${s.total} questions · ${s.done} practised${s.revise ? " · " + s.revise + " to revise" : ""}`))); })));
   view.append(h("div", { class: "section-h" }, h("h2", null, "Four interviews with full model answers")));
   view.append(h("div", { class: "grid-acts" }, IV_TRACKS.map(t => h("a", { class: "act", href: "#iv-" + t.id, style: { textDecoration: "none", color: "inherit" } }, ivTile(t.icon), h("span", { style: { minWidth: 0 } }, h("h3", null, t.name), h("p", null, t.d), h("span", { class: "small muted" }, `${t.qs.length} questions with model answers`))))));
   view.append(h("div", { class: "section-h" }, h("h2", null, "Grow your question bank")));
@@ -8023,7 +8025,7 @@ const TEST_STEPS = [
 ROUTES.checklist = view => {
   const st = S.profile.checklist = S.profile.checklist || {}; const done = TEST_STEPS.filter(s => st[s[0]]).length;
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "First-week testing"), h("h1", null, "Try these 12 things this week."), h("p", { class: "muted" }, "Tick each one when it works. If something doesn't work, tap Report and describe it in a few words.")));
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${TEST_STEPS.length} checked`), h("span", { class: "small muted" }, "Version " + APP_VERSION)), h("div", { class: "bar" }, h("i", { style: { width: Math.max(2, done / TEST_STEPS.length * 100) + "%" } }))));
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${TEST_STEPS.length} checked`), h("span", { class: "small muted" }, "Version " + APP_VERSION)), h("div", { class: "bar" }, h("i", { style: { width: (done / TEST_STEPS.length * 100) + "%" } }))));
   view.append(h("div", { class: "stack" }, TEST_STEPS.map(([k, t, how, area], i) => { const cb = h("input", { type: "checkbox", checked: !!st[k], "aria-label": t, onchange: () => { st[k] = cb.checked ? Date.now() : 0; Store.save("profile"); go("checklist"); } });
     return h("div", { class: "panel flat row", style: { flexWrap: "nowrap", alignItems: "flex-start", gap: "12px" } }, cb, h("span", { style: { flex: 1, minWidth: 0 } }, h("b", null, `${i + 1}. ${t}`), h("br"), h("span", { class: "small muted" }, how)), h("button", { class: "btn sm ghost", type: "button", onclick: () => { ivLastPage = area; go("report"); setTimeout(() => { const s = $("select[aria-label='Which part of the app']"); if (s) { s.value = area; s.dispatchEvent(new Event("change")); } }, 50); } }, "Report")); })));
 };
