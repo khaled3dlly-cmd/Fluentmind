@@ -34,7 +34,7 @@ function pageOf(id) {
   if (PAGES[id]) return PAGES[id];
   const h1 = $("#main h1")?.textContent || "FluentMind";
   if (id.startsWith("ivbank-")) return { up: "interview" }; if (id.startsWith("iv-")) return { up: "interview" };
-  if (id.startsWith("rl-")) return { up: "reallife" }; if (id.startsWith("school-")) return { up: "school" };
+  if (id.startsWith("rl-S")) return { up: "school" }; if (id.startsWith("rl-")) return { up: "reallife" }; if (id.startsWith("school-")) return { up: "school" };
   if (id.startsWith("mb-")) return { up: "math" }; if (id === "a-math") return { up: "maths" }; if (id.startsWith("a-")) return { up: "academies" };
   return { t: h1, up: "today" };
 }
@@ -173,7 +173,7 @@ ROUTES.today = view => {
   const p = S.profile, hr = new Date().getHours(), name = (p.name || "").trim(), st = Daily.st, n = Daily.count(), total = DAILY.length, all = n === total, nx = Daily.next(), due = dueErrors().length + dueWords().length, doneMin = dailyMin(DAILY.filter(x => st.done[x.k]));
   p.seenVersion = APP_VERSION;
   view.classList.add("shome");
-  view.append(h("div", null, h("h1", null, `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${name ? ", " + name : ""}`), h("p", { class: "muted", style: { margin: "2px 0 0" } }, new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))));
+  view.append(h("div", null, h("h1", null, "Today"), h("p", { class: "muted", style: { margin: "2px 0 0" } }, `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${name ? ", " + name : ""}. ` + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))));
   if (!AI.ok && AI.checked) view.append(aiMissing());
   const su = setupLeft();
   if (su) view.append(h("section", { class: "setup", "aria-label": "Set up" }, h("span", { style: { minWidth: 0 } }, h("b", null, su.n ? `Finish your level test: ${su.n} of ${PLACEMENT.length} parts done` : su.guess ? `Your level is not measured yet` : "Find your level first"),
@@ -225,7 +225,7 @@ ROUTES.map = view => {
   view.append(h("div", null, h("h1", null, "Courses"), h("p", { class: "muted" }, "Learn step by step. Every stage, part and lesson is open; the order is only a suggestion.")));
   view.append(sec("Your English"), rowList(pageRow("study"),
     prow({ href: pr ? "#path" : "#start", ic: "path", t: "My path", d: !pr ? "Find your level first, then get a path to " + (Level.st.target || "C1") : pi < 0 ? "Every part is done" : `Part ${pi + 1} of ${plan.length}: ${plan[pi].focus}` }),
-    prow({ href: "#school", ic: "board", t: "School English", d: `8 stages, all open · ${done} mastered · you are at stage ${cur.id}` }), pageRow("visual")));
+    prow({ href: "#school", ic: "board", t: "School English", d: `8 stages, all open · ${done} mastered · ${Object.keys(School.stage(cur.id).sits || {}).length || done ? "you are at" : "start with"} stage ${cur.id}` }), pageRow("visual")));
   view.append(sec("Your subject, in English"), rowList(pageRow("maths"), pageRow("academies")));
 };
 ROUTES.maths = view => {
@@ -375,10 +375,10 @@ h1[tabindex="-1"]:focus{outline:none}
 .dt b{display:block;font-weight:650;line-height:1.3}.dt span{display:block;font-size:.86rem;line-height:1.35;color:#ffe3e6}.dm{font-size:.84rem;color:#ffe3e6;white-space:nowrap}
 .btn.dgo{width:100%;min-height:58px;font-size:1.1rem;font-weight:700;background:#fff;color:#a01b2d;border-color:#fff;border-radius:16px}
 .btn.dnada{width:100%;min-height:58px;font-size:1.08rem;font-weight:700;border-radius:16px;border:1.5px solid var(--chalk);color:var(--chalk-text)}
-.dtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dtile{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);color:inherit;text-decoration:none}
 .dtile:hover,.mcard:hover{border-color:var(--chalk)}
-.dtile .week{gap:3px}
+.dtile .week{gap:2px}.dtile .week i{width:auto;flex:1;background:var(--bg2);font-size:.7rem}.dtile .week i.on{background:var(--chalk)}
 .ystats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .ystats>div{background:var(--surface);padding:12px 8px;text-align:center}.ystats b{display:block;font-size:1.3rem}.ystats span{font-size:.8rem;color:var(--fg3);line-height:1.25;display:block}
 .mcard{color:inherit;text-decoration:none}.mcard p,.mcard ul{margin:0}.mcard ul{padding-left:20px;color:var(--fg2)}.mcard h2{font-size:1.15rem}
@@ -386,10 +386,11 @@ h1[tabindex="-1"]:focus{outline:none}
 .lvnow{display:flex;align-items:center;gap:16px}.lvbig{font-size:1.9rem;color:var(--chalk-text);min-width:64px;text-align:center}.lvbig.none{color:var(--fg3)}
 .lvtrack.none{background:none;border:1.5px dashed var(--line)}.lvtrack.chosen .fill{opacity:.45}
 .settabs{display:flex;gap:6px;flex-wrap:wrap}
-.settabs a{padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg2);font-weight:600;font-size:.92rem;text-decoration:none}
+.settabs a{display:flex;align-items:center;padding:8px 13px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg2);font-weight:600;font-size:.92rem;text-decoration:none}
 .settabs a[aria-current="page"]{background:var(--chalk);border-color:var(--chalk);color:#fff}
 .composer.dock .livebox.empty-live{display:none}
 .review-card .btn{white-space:normal;height:auto}
+@media (max-width:480px){.settabs{gap:4px}.settabs a{padding:8px 10px;font-size:.84rem;letter-spacing:-.01em}}
 @media (max-width:899px){.dbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6}}
 .dbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:var(--chalk-soft)}
 .dbar b{display:block}.dbar .btn{flex:none}

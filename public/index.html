@@ -9,7 +9,7 @@
    Identity: clean premium SaaS. White surfaces with red as the single accent colour (Khaled asked for white and red). */
 :root{
   --bg:#f8f8f9; --bg2:#f1f1f3; --surface:#ffffff; --surface2:#fbfbfc;
-  --fg:#18181b; --fg2:#3f3f46; --fg3:#6b6b74; --line:#e9e9ed; --line2:#f1f1f4;
+  --fg:#18181b; --fg2:#3f3f46; --fg3:#62626b; --line:#e9e9ed; --line2:#f1f1f4;
   --chalk:#d0263a; --chalk-ink:#ffffff; --chalk-text:#b91c2c; --chalk-soft:#fef2f2;
   --board:#9b1c2c; --board-fg:#fff1f2;
   --rec:#e63946; --rec-soft:#fef2f2; --red:#e63946; --red-soft:#fef2f2; --red-text:#c62834;
@@ -26,8 +26,8 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111113; --bg2:#17171a; --surface:#1c1c20; --surface2:#222227;
-  --fg:#f2f2f4; --fg2:#c6c6cc; --fg3:#909099; --line:#2f2f36; --line2:#26262c;
-  --chalk:#ef4453; --chalk-ink:#ffffff; --chalk-text:#ff8f99; --chalk-soft:#3a181d;
+  --fg:#f2f2f4; --fg2:#c6c6cc; --fg3:#a3a3ac; --line:#2f2f36; --line2:#26262c;
+  --chalk:#d5303f; --chalk-ink:#ffffff; --chalk-text:#ff8f99; --chalk-soft:#3a181d;
   --board:#5c1520; --board-fg:#ffe9ec;
   --rec:#f05561; --rec-soft:#3a181d; --red:#f05561; --red-soft:#3a181d; --red-text:#ff8b94;
   --good:#4ade80; --good-soft:#14321f; --warn:#f2b45a; --warn-soft:#3a2a13; --bad:#ff8b94;
@@ -38,8 +38,8 @@
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111113; --bg2:#17171a; --surface:#1c1c20; --surface2:#222227;
-  --fg:#f2f2f4; --fg2:#c6c6cc; --fg3:#909099; --line:#2f2f36; --line2:#26262c;
-  --chalk:#ef4453; --chalk-ink:#ffffff; --chalk-text:#ff8f99; --chalk-soft:#3a181d;
+  --fg:#f2f2f4; --fg2:#c6c6cc; --fg3:#a3a3ac; --line:#2f2f36; --line2:#26262c;
+  --chalk:#d5303f; --chalk-ink:#ffffff; --chalk-text:#ff8f99; --chalk-soft:#3a181d;
   --board:#5c1520; --board-fg:#ffe9ec;
   --rec:#f05561; --rec-soft:#3a181d; --red:#f05561; --red-soft:#3a181d; --red-text:#ff8b94;
   --good:#4ade80; --good-soft:#14321f; --warn:#f2b45a; --warn-soft:#3a2a13; --bad:#ff8b94;
@@ -285,7 +285,7 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.5}
 .speedrow{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--fg3)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:none;padding:6px 11px;font-size:.84rem;font-weight:600;color:var(--fg2)}
-.seg button[aria-pressed="true"]{background:var(--board);color:var(--board-fg)}
+.seg button:is([aria-pressed="true"],[aria-selected="true"]){background:var(--board);color:var(--board-fg)}
 
 /* feedback */
 .fb{display:flex;flex-direction:column;gap:18px;animation:rise .4s var(--ease)}
@@ -461,7 +461,13 @@ body{font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
 .btn.primary:hover:not(:disabled){background:#b91c2c;border-color:#b91c2c;box-shadow:0 4px 14px rgba(var(--glow),.28)}
 .btn:disabled,.chip:disabled{opacity:.5;cursor:not-allowed}
 .btn.busy{position:relative;color:transparent!important}
-:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+:focus-visible{outline:3px solid var(--chalk-text);outline-offset:2px;border-radius:8px}
+.hero :focus-visible{outline-color:#fff}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}.pair>.act,.pair>.mission{width:100%;height:100%;text-align:left}.pair>.star{min-width:44px;min-height:44px;font-size:1.3rem;text-decoration:none}
+.week i{color:var(--fg3)!important}.week i.on{color:#fff!important}.hero .week i{color:var(--hero-muted)!important}
+.lazybody:not(:empty){padding-top:8px}
+.focusbar .title h1{font-size:1.05rem;line-height:1.25}.focusbar .back{border:0;background:none;font:inherit;font-weight:600}
+.view a:not([class]){color:var(--chalk-text)}
 .field:focus{border-color:var(--chalk);box-shadow:0 0 0 3px rgba(var(--glow),.15);outline:none}
 .navlink{position:relative}
 .navlink[aria-current="page"]{background:var(--chalk-soft);color:var(--chalk-text);font-weight:600}
@@ -767,7 +773,7 @@ body{font-family:var(--f-body)}
 .pset{display:grid;gap:10px;padding:14px 16px}
 .set-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .seg button{min-height:36px}
-.seg button[aria-pressed="true"]{background:var(--chalk);color:#fff}
+.seg button:is([aria-pressed="true"],[aria-selected="true"]){background:var(--chalk);color:#fff}
 .pgoal{border-left:3px solid var(--chalk);padding:2px 0 2px 12px;font-weight:600;color:var(--fg)}
 .ptask{font-family:var(--f-display);font-size:1.2rem;font-weight:700;line-height:1.4}
 .pvocab>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line2)}
@@ -1054,7 +1060,7 @@ const Store = {
   },
 };
 /* ============ voice in / voice out ============ */
-const APP_VERSION = "26.8";
+const APP_VERSION = "27.0";
 const VLOG = []; const vlog = m => { VLOG.push(new Date().toTimeString().slice(0, 8) + " " + m); if (VLOG.length > 30) VLOG.shift(); };
 /* ============ ElevenLabs natural voice (owner's own connector, on demand) ============
    The page may only play audio from data:/blob:, so a finished clip opens in the viewer's own player. */
@@ -3548,12 +3554,17 @@ const IV_PHRASE_GROUPS = [
    2. The "uae" questions below: PRACTICE questions written for FluentMind, based on those requirements.
       They are NOT official SPEA, KHDA or Ministry interview questions (no authority has published an interview question list). */
 Object.assign(IV_SOURCES, {
-  UG: { n: "UAE Government portal: Qualifications to become a teacher", u: "https://www.uaesupremecouncil.org/en/information-and-services/education/school-education-k-12/qualifications-to-be-a-teacher.html", official: 1 },
-  KHT: { n: "KHDA: School Teacher Recruitment and Mobility Policy Guidelines 2025 (Dubai)", u: "https://web.khda.gov.ae/getattachment/Guides/Educators/Requirements-for-Teacher-Appointment-in-Dubai-Priv/School_Teacher_Recruitment_and_Mobility_Guide_EN.pdf.aspx?lang=en-GB", official: 1 },
-  SPEA: { n: "SPEA (Sharjah Private Education Authority): Teacher and Proud Department", u: "https://spea.shj.ae/en/about/organization-and-departments/teacher-and-proud-department", official: 1 },
+  UG: { n: "UAE Government portal: Qualifications to become a teacher", u: "https://u.ae/en/information-and-services/education/school-education-k-12/qualifications-to-be-a-teacher", d: "page updated 21 October 2026", official: 1 },
+  KHT: { n: "KHDA: School Teacher Recruitment and Mobility Policy Guidelines 2025 (Dubai)", u: "https://web.khda.gov.ae/getattachment/Guides/Educators/Requirements-for-Teacher-Appointment-in-Dubai-Priv/School_Teacher_Recruitment_and_Mobility_Guide_EN.pdf.aspx?lang=en-GB", d: "2025 edition", official: 1 },
+  SPEA: { n: "SPEA (Sharjah Private Education Authority): Teacher and Proud Department", u: "https://spea.shj.ae/en/about/organization-and-departments/teacher-and-proud-department", d: "page has no date", official: 1 },
+  NCP: { n: "UAE Government portal: National Child Protection Policy in Educational Institutions", u: "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/social-affairs/national-child-protection-policy-in-educational-institutions-in-the-uae", d: "page updated 30 December 2024", official: 1 },
 });
 IV_SOURCES.KH.official = 1;
+/* the date each official page below was last opened and compared with these summaries */
+const IV_FACTS_CHECKED = "2027-01-01";
+const dayLabel = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const IV_UAE_FACTS = [
+  { topic: "Child protection in schools", scope: "All emirates", src: "NCP", t: "The National Child Protection Policy in Educational Institutions (Cabinet Decree 3/3 of 2022) sets the roles of everyone who works in a school, and a safe, confidential system to report possible or suspected abuse. Its principles: the child's best interest, professional values, protection, and privacy. Follow your school's own reporting steps." },
   { topic: "Who approves teachers", scope: "All emirates", src: "UG", t: "Private schools apply on the teacher's behalf: KHDA approves in Dubai, ADEK handles Abu Dhabi, SPEA appoints teachers in Sharjah private schools, the Ras Al Khaimah Department of Knowledge in RAK, and the Ministry of Education for private schools in Ajman, Umm Al Quwain and Fujairah." },
   { topic: "Minimum qualification", scope: "All emirates", src: "UG", t: "At least a bachelor's degree (a 4-year university degree) or higher in the required field, for public and private schools." },
   { topic: "Documents", scope: "All emirates", src: "UG", t: "Criminal clearance record, UAE medical fitness report, original certificates, and, for degrees from outside the UAE, certificates attested by the Ministry of Foreign Affairs and the UAE embassy of that country." },
@@ -3563,7 +3574,7 @@ const IV_UAE_FACTS = [
   { topic: "Legal status", scope: "Dubai (KHDA)", src: "KHT", t: "A valid UAE residence visa, fully attested qualifications that meet UAE equivalency, and a school contract." },
   { topic: "References and police clearance", scope: "Dubai (KHDA)", src: "KHT", t: "References from at least two previous employers (one the most recent). UAE police clearance, plus clearance from each country lived in over the last five years and from the home country if lived there in the last ten years." },
   { topic: "Panel interview", scope: "Dubai (KHDA)", src: "KHT", t: "After due-diligence checks, a formal panel interview. The principal is on the panel (or a delegated senior leader); all panel members are trained in safeguarding and safer recruitment; a subject expert sits on the panel for specialist teachers." },
-  { topic: "Moving schools", scope: "Dubai (KHDA)", src: "KHT", t: "A teacher holds one Appointment Notice at a time. To move, resign, serve the full contractual notice and leave at the end of a term (or semester in US-curriculum schools). Otherwise a 90-day wait applies before a new Appointment Notice." },
+  { topic: "Moving schools", scope: "Dubai (KHDA)", src: "KHT", t: "A teacher holds one Appointment Notice at a time. To move, resign, serve the full contractual notice and leave at the end of a term (or semester in US-curriculum schools). Also complete the KHDA exit survey. Otherwise a 90-day wait applies before a new Appointment Notice." },
   { topic: "Mandatory training before starting", scope: "Dubai (KHDA)", src: "KHT", t: "Code of conduct; basic security, health, well-being, safety and risk management; child protection, safeguarding and student well-being; working with students of determination." },
   { topic: "Code of conduct areas", scope: "Dubai (KHDA)", src: "KHT", t: "Values, due regard, protection, confidentiality, demeanour, diversity, sobriety, decorum and integrity, including technology and AI use, social media and political neutrality. Warnings and dismissals are reported to KHDA within 24 hours." },
   { topic: "SPEA Teacher and Proud", scope: "Sharjah (SPEA)", src: "SPEA", t: "SPEA's Teacher and Proud Department oversees recruitment, appointment, placement and professional development of Emirati teachers in Sharjah private schools, supports Emiratisation and promotes national identity in education." },
@@ -4217,10 +4228,8 @@ ROUTES.talk = view => {
   const c = S.recent.convo;
   const sc = c?.custom || SCENARIOS.find(s => s.id === (c?.scenario || "friend")) || SCENARIOS[0];
   view.append(h("h1", null, "Talk and role-play"));
-  const grid = h("div", { class: "grid-acts" });
-  SCENARIOS.forEach(s => {
-    grid.append(h("button", { class: "act", type: "button", onclick: () => startConvo({ scenario: s.id, fresh: true }) }, h("span", { class: "ai" }, icon(({ friend: "chat", staff: "users", parent: "users", interview: "target", debate: "bolt", service: "compass" })[s.id])), h("span", null, h("h3", null, s.name), h("p", null, s.d))));
-  });
+  const ICON = { friend: "chat", staff: "users", parent: "users", interview: "target", debate: "bolt", service: "compass" };
+  const grid = rowList(SCENARIOS.map(s => prow({ ic: ICON[s.id] || "chat", t: s.name, d: s.d, onclick: () => startConvo({ scenario: s.id, fresh: true }) })));
   const open = []; if (c?.turns?.some(t => t.role === "user")) open.push([sc.name, c, () => startConvo({ scenario: c.scenario })]);
   pausedConvos().forEach(x => open.push([x.name, x.c, () => resumePaused(x.k)]));
   if (open.length) view.append(sec("Continue a conversation"), rowList(open.map(([n, x, f]) => { const k = x.turns.filter(t => t.role === "user").length; return prow({ ic: "play", t: n, d: `${k} answer${k === 1 ? "" : "s"} so far`, onclick: f }); })), sec("Start a new one"));
@@ -4524,7 +4533,7 @@ ROUTES.words = view => {
   view.append(h("div", { class: "section-h" }, h("h2", null, "Your words"), dueWords().length ? h("button", { class: "linkbtn", type: "button", onclick: () => launch("wordreview") }, `Revisit ${dueWords().length} now →`) : ""));
   if (!all.length) { view.append(h("div", { class: "empty" }, icon("word", "lg"), h("b", null, "No words yet"), h("span", null, "Explore a word above. It will be saved here with its explanation, and come back for review."))); return; }
   view.append(h("div", { class: "row small muted" }, h("span", { class: "row", style: { gap: "6px" } }, h("i", { style: { width: "8px", height: "8px", borderRadius: "50%", background: "var(--good)", display: "inline-block" } }), `${owned.length} yours`), h("span", { class: "row", style: { gap: "6px" } }, h("i", { style: { width: "8px", height: "8px", borderRadius: "50%", background: "var(--chalk)", display: "inline-block" } }), `${expl.length} explained once`), h("span", { class: "row", style: { gap: "6px" } }, h("i", { style: { width: "8px", height: "8px", borderRadius: "50%", background: "var(--line)", display: "inline-block" } }), `${fresh.length} explored`)));
-  view.append(h("div", { class: "bank" }, all.map(w => h("button", { type: "button", onclick: () => openWord(w.word) }, h("i", { class: w.status || "new" }), w.word))));
+  view.append(showMore(h("div", { class: "bank" }), all, w => h("button", { type: "button", onclick: () => openWord(w.word) }, h("i", { class: w.status || "new" }), w.word), 60));
 };
 async function fetchWordCard(word, context) {
   const prompt = `You are a brilliant English teacher who helps learners UNDERSTAND words deeply instead of memorising translations. ${learnerProfile()}\n\nExplain the English word or phrase: "${word}".${context ? ` He met it while studying ${context}: make sure the definition, examples and "fieldMeanings" cover that context.` : ""} If it is misspelled, use the intended word. Write in simple, clear English (B1-B2 level), warm and vivid.${S.profile.settings.arabic ? " Include a short Arabic meaning (Modern Standard or Egyptian Arabic) only to support understanding, and note when the Arabic translation can mislead." : " Leave the Arabic fields empty."}\nReply with ONLY this JSON:\n{"word":"the word","pos":"part of speech","say":"simple pronunciation respelling with stress in capitals, e.g. kon-fi-DENS... ","level":"CEFR level of the word","simple":"definition in simple English, under 20 words","concept":"the idea behind the word, explained like a picture in the mind, 2 sentences","picture":"one short, concrete scene that shows the meaning","arabic":"1-4 word Arabic meaning or empty","arabicNote":"one sentence on where the Arabic translation can mislead, or empty","ownWords":"how a teacher might explain this word to a student in natural spoken English, 2-3 sentences, without a dictionary tone","examples":{"life":"everyday life sentence","school":"school or classroom sentence","work":"professional sentence"},"similar":[{"word":"similar word","difference":"how it differs, one sentence"}],"opposite":[{"word":"contrasting word","note":"short note"}],"collocations":["6 natural word partnerships, e.g. 'build confidence'"],"contexts":[{"context":"formal / informal / emotional / maths class etc.","example":"sentence"}],"mistakes":[{"wrong":"typical learner mistake","right":"correct version","why":"short reason"}],"fieldMeanings":[{"field":"a context such as Mathematics, Science, Computer Science, Business, everyday English, academic English","meaning":"what it means there, one sentence","example":"short example"}] (2-4, only where the meaning or usage really changes; empty array if it does not),"challenge":"a short speaking challenge, e.g. Explain X to a ${grade() ? "Grade " + grade() : "Grade 7"} student without using the word itself"}\nGive 3 similar, 2 opposite, 6 collocations, 2 contexts, 2-3 mistakes.`;
@@ -4544,7 +4553,7 @@ function openWord(word, opt = {}) {
       if (Voice.canSpeak) nvPrefetch(`${card.word}. ${card.simple}`);
       body.append(h("section", { class: "word-hero" }, h("div", { class: "meta" }, card.pos ? h("span", null, String(card.pos)) : "", card.say ? h("span", { class: "mono" }, "/" + card.say + "/") : "", card.level ? h("span", { class: "pill chalk" }, String(card.level)) : "", w?.status === "owned" ? h("span", { class: "pill good" }, "Yours") : ""), h("div", { class: "w" }, String(card.word || word)), h("p", { class: "def" }, String(card.simple)), S.profile.settings.arabic && card.arabic ? h("p", { class: "ar", lang: "ar" }, String(card.arabic)) : "", h("div", { class: "row" }, sayBtn, h("button", { class: "btn primary sm", type: "button", onclick: () => mine.scrollIntoView({ behavior: "smooth" }) }, icon("mic"), "Make It Mine"))));
       body.append(h("div", { class: "panel stack" }, h("h3", null, "The idea behind it"), h("p", null, String(card.concept || "")), card.picture ? h("div", { class: "natural" }, h("b", null, "Picture it: "), String(card.picture)) : "", S.profile.settings.arabic && card.arabicNote ? h("p", { class: "small muted" }, "Arabic note: " + card.arabicNote) : ""));
-      if (card.ownWords) body.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("h3", null, "How a teacher might explain it"), Voice.canSpeak ? h("button", { class: "btn sm", type: "button", onclick: () => Voice.speak(card.ownWords).catch(() => {}) }, icon("speaker"), "Listen") : ""), h("p", null, String(card.ownWords)), h("p", { class: "small muted" }, "Don't memorise this. Notice how it's built: a simple idea, then an example.")));
+      if (card.ownWords) body.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("h3", null, "How a teacher might explain it"), Voice.canSpeak ? h("button", { class: "btn sm", type: "button", "aria-label": sayWhat(card.ownWords), onclick: () => Voice.speak(card.ownWords).catch(() => {}) }, icon("speaker"), "Listen") : ""), h("p", null, String(card.ownWords)), h("p", { class: "small muted" }, "Don't memorise this. Notice how it's built: a simple idea, then an example.")));
       if (card.examples) body.append(h("div", { class: "panel" }, h("h3", { style: { marginBottom: "6px" } }, "In real life"), [["Everyday", card.examples.life], ["School", card.examples.school], ["Work", card.examples.work]].filter(x => x[1]).map(([l, t]) => h("div", { class: "ex" }, h("span", { class: "k" }, l), h("span", null, String(t))))));
       if (card.similar?.length || card.opposite?.length) body.append(h("div", { class: "wsec" }, h("h3", null, "Similar and contrasting words"), h("div", { class: "compare" }, (card.similar || []).slice(0, 3).map(s => h("div", { class: "cmp" }, h("b", null, "≈ " + s.word), h("p", null, String(s.difference || "")))), (card.opposite || []).slice(0, 2).map(s => h("div", { class: "cmp opp" }, h("b", null, "≠ " + s.word), h("p", null, String(s.note || "")))))));
       if (card.collocations?.length) { const rx = new RegExp("(" + String(card.word || word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").slice(0, 6) + "\\w*)", "i"); body.append(h("div", { class: "wsec" }, h("h3", null, "Natural partners"), h("div", { class: "colls" }, card.collocations.slice(0, 8).map(c => { const s = String(c); const mm = s.match(rx); if (!mm) return h("span", null, s); const i = mm.index; return h("span", null, s.slice(0, i), h("em", null, mm[0]), s.slice(i + mm[0].length)); })))); }
@@ -4611,10 +4620,10 @@ ROUTES.notebook = view => {
   function draw() {
     const now = Date.now();
     const xs = items.filter(e => filter === "over" ? (e.box || 0) >= 5 : filter === "due" ? (e.box || 0) < 5 && (e.due || 0) <= now : (e.box || 0) < 5);
-    list.replaceChildren(...(xs.length ? xs.map(e => h("div", { class: "nb-item" },
+    list.replaceChildren(); if (!xs.length) return list.append(h("p", { class: "muted" }, filter === "over" ? "Mistakes you overcome will appear here." : filter === "due" ? "Nothing is due right now." : "Nothing here right now."));
+    showMore(list, xs, e => h("div", { class: "nb-item" },
       h("div", { class: "row between" }, h("span", { class: "row", style: { gap: "6px" } }, h("span", { class: "pill" }, e.category), e.count > 1 ? h("span", { class: "pill rec" }, `said ${e.count} times`) : "", (e.box || 0) >= 5 ? h("span", { class: "pill good" }, "Overcome") : h("span", { class: "pill" }, `step ${e.box || 0} of 5`)), h("span", { class: "row", style: { gap: "4px" } }, h("button", { class: "linkbtn", type: "button", "aria-label": "Edit", onclick: () => editMistake(e) }, "Edit"), h("button", { class: "linkbtn", type: "button", "aria-label": "Delete", onclick: () => { S.errors.items = S.errors.items.filter(x => x.id !== e.id); Store.save("errors"); route(); } }, icon("trash")))),
-      h("div", { class: "o" }, e.original), h("div", { class: "c" }, e.corrected), e.natural && norm(e.natural) !== norm(e.corrected) ? h("div", { class: "n" }, e.natural) : "", e.explanation ? h("div", { class: "x" }, e.explanation) : "", e.remember ? h("div", { class: "r" }, h("b", null, "Remember: "), e.remember) : ""))
-      : [h("p", { class: "muted" }, filter === "over" ? "Mistakes you overcome will appear here." : "Nothing here right now.")]));
+      h("div", { class: "o" }, e.original), h("div", { class: "c" }, e.corrected), e.natural && norm(e.natural) !== norm(e.corrected) ? h("div", { class: "n" }, e.natural) : "", e.explanation ? h("div", { class: "x" }, e.explanation) : "", e.remember ? h("div", { class: "r" }, h("b", null, "Remember: "), e.remember) : ""), 20);
   }
   draw();
 };
@@ -4747,9 +4756,8 @@ function academyPage(view, a) {
   view.append(h("div", { class: "section-h" }, h("h2", null, "Learning path"), h("span", { class: "small muted" }, "Study, explain, master")));
   a.units.forEach(([u, ts], ui) => {
     const states = ts.map(t => topicState(a.id + ":" + topicSlug(t)).status);
-    const det = h("details", { class: "panel flat", open: ui === 0 || states.some(s => s === "studied" || s === "practised") ? true : null, style: { padding: "6px 8px" } },
-      h("summary", { class: "row between", style: { cursor: "pointer", padding: "10px 10px", listStyle: "none" } }, h("b", null, u), h("span", { class: "small muted mono" }, `${states.filter(s => s === "practised" || s === "mastered").length}/${ts.length}`)),
-      h("div", { class: "stack", style: { gap: "2px" } }, ts.map(t => { const st = topicState(a.id + ":" + topicSlug(t)).status; return h("button", { class: "mission", type: "button", style: { padding: "10px", gridTemplateColumns: "28px 1fr auto" }, onclick: () => openLesson(a.id, t) }, h("span", { class: "tdot " + st, "aria-hidden": "true" }), h("span", { class: "mt", style: { fontWeight: 500 } }, t), h("span", { class: "pill " + (st === "mastered" ? "good" : st === "practised" ? "chalk" : "") }, TOPIC_STATUS[st])); })));
+    const det = lazyDetails(h("span", null, u, " ", h("span", { class: "small muted mono" }, `${states.filter(s => s === "practised" || s === "mastered").length}/${ts.length}`)),
+      () => h("div", { class: "stack", style: { gap: "2px" } }, ts.map(t => { const st = topicState(a.id + ":" + topicSlug(t)).status; return h("button", { class: "mission", type: "button", style: { padding: "10px", gridTemplateColumns: "28px 1fr auto" }, onclick: () => openLesson(a.id, t) }, h("span", { class: "tdot " + st, "aria-hidden": "true" }), h("span", { class: "mt", style: { fontWeight: 500 } }, t), h("span", { class: "pill " + (st === "mastered" ? "good" : st === "practised" ? "chalk" : "") }, TOPIC_STATUS[st])); })), { open: ui === 0 || states.some(s => s === "studied" || s === "practised") });
     view.append(det);
   });
   view.append(h("div", { class: "section-h" }, h("h2", null, "Teaching communication")));
@@ -4798,14 +4806,14 @@ function openLesson(acadId, topic) {
 function drawLesson(body, a, topic, key, l) {
   body.replaceChildren();
   const st = topicState(key);
-  body.append(h("section", { class: "word-hero" }, h("div", { class: "meta" }, h("span", null, a.short), h("span", { class: "pill chalk" }, TOPIC_STATUS[st.status])), h("div", { class: "w", style: { fontSize: "clamp(1.7rem,6vw,2.4rem)" } }, String(l.title || topic)), h("p", { class: "def" }, String(l.bigIdea)), h("div", { class: "row" }, Voice.canSpeak ? h("button", { class: "btn glass sm", type: "button", onclick: () => Voice.speak(l.bigIdea + " " + (l.why || "")).catch(() => {}) }, icon("speaker"), "Listen") : "", h("button", { class: "btn primary sm", type: "button", onclick: () => $("#lesson-practice")?.scrollIntoView({ behavior: "smooth" }) }, icon("mic"), "Explain it out loud"))));
+  body.append(h("section", { class: "word-hero" }, h("div", { class: "meta" }, h("span", null, a.short), h("span", { class: "pill chalk" }, TOPIC_STATUS[st.status])), h("div", { class: "w", style: { fontSize: "clamp(1.7rem,6vw,2.4rem)" } }, String(l.title || topic)), h("p", { class: "def" }, String(l.bigIdea)), h("div", { class: "row" }, Voice.canSpeak ? h("button", { class: "btn glass sm", type: "button", "aria-label": sayWhat(l.bigIdea), onclick: () => Voice.speak(l.bigIdea + " " + (l.why || "")).catch(() => {}) }, icon("speaker"), "Listen") : "", h("button", { class: "btn primary sm", type: "button", onclick: () => $("#lesson-practice")?.scrollIntoView({ behavior: "smooth" }) }, icon("mic"), "Explain it out loud"))));
   body.append(h("div", { class: "panel stack" }, h("h3", null, a.kind === "pedagogy" ? "How to do it" : "How it works"), h("ol", { class: "steps" }, (l.steps || []).map(s => h("li", null, String(s)))), l.why ? h("div", { class: "natural" }, h("b", null, "Why it matters: "), String(l.why)) : ""));
   if (l.keyTerms?.length) body.append(h("div", { class: "wsec" }, h("div", { class: "row between" }, h("h3", null, "Key terms"), h("span", { class: "small muted" }, "Tap to understand deeply")), h("div", { class: "compare" }, l.keyTerms.map(t => h("button", { class: "cmp", type: "button", style: { textAlign: "left" }, onclick: () => openWord(t.term, { context: a.subject }) }, h("b", null, String(t.term)), h("p", null, String(t.simple || "")), S.profile.settings.arabic && t.arabic ? h("p", { lang: "ar", style: { direction: "rtl", textAlign: "right", color: "var(--chalk-text)" } }, String(t.arabic)) : "")))));
   if (l.example) body.append(h("div", { class: "panel stack" }, h("h3", null, "Example"), h("p", null, String(l.example.situation || "")), h("ol", { class: "steps" }, (l.example.walkthrough || []).map(s => h("li", null, String(s))))));
   if (l.misconceptions?.length) body.append(h("div", { class: "wsec" }, h("h3", null, a.kind === "pedagogy" ? "Common pitfalls" : "Common misconceptions"), l.misconceptions.map(m => h("div", { class: "mistake" }, h("div", { class: "o", style: { textDecoration: "none" } }, "✗ " + m.wrong), h("div", { class: "n" }, "✓ " + m.fix)))));
   body.append(h("div", { class: "split" },
     l.probingQuestions?.length ? h("div", { class: "panel stack" }, h("h3", null, "Questions to ask students"), h("ul", { class: "steps" }, l.probingQuestions.map(q => h("li", null, String(q))))) : "",
-    l.expressions?.length ? h("div", { class: "panel stack" }, h("h3", null, "Useful expressions"), l.expressions.map(x => h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", null, "“" + x + "”"), Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": "Listen", onclick: () => Voice.speak(String(x)).catch(() => {}) }, icon("speaker")) : ""))) : ""));
+    l.expressions?.length ? h("div", { class: "panel stack" }, h("h3", null, "Useful expressions"), l.expressions.map(x => h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", null, "“" + x + "”"), Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": sayWhat(String(x)), onclick: () => Voice.speak(String(x)).catch(() => {}) }, icon("speaker")) : ""))) : ""));
   // practice
   const pr = h("section", { class: "stack", id: "lesson-practice", style: { gap: "14px" } });
   const tabs = h("div", { class: "seg", role: "group", "aria-label": "Practice" });
@@ -4964,8 +4972,8 @@ ROUTES.level = view => {
   view.append(h("div", { class: "section-h" }, h("h2", null, "Practise by level"), h("span", { class: "small muted" }, cur == null ? "All open. Take the level test to see where you are" : "All open. Your band is shown first")));
   PATHWAY.forEach((b, i) => {
     const mine = cur != null && cur >= b.min && (i === PATHWAY.length - 1 || cur < PATHWAY[i + 1].min);
-    view.append(h("details", { class: "panel flat", open: mine ? true : null, style: { padding: "6px 8px" } }, h("summary", { class: "row between", style: { cursor: "pointer", padding: "10px", listStyle: "none" } }, h("span", null, h("b", null, b.band + " · " + b.name)), cur == null ? "" : mine ? h("span", { class: "pill chalk" }, measured ? "Your level" : "Level you chose") : cur > b.min ? h("span", { class: "pill" }, "Review") : h("span", { class: "pill" }, "Stretch")),
-      h("div", { class: "row", style: { padding: "4px 10px 12px" } }, b.items.map(it => h("button", { class: "chip", type: "button", onclick: () => LevelPractice({ focus: it, band: b.band }) }, icon(QUIZ_FOCUS.test(it) ? "check" : "mic"), it)))));
+    view.append(lazyDetails(h("span", { class: "row between", style: { display: "inline-flex", width: "calc(100% - 24px)" } }, h("span", null, b.band + " · " + b.name), cur == null ? "" : mine ? h("span", { class: "pill chalk" }, measured ? "Your level" : "Level you chose") : cur > b.min ? h("span", { class: "pill" }, "Review") : h("span", { class: "pill" }, "Stretch")),
+      () => h("div", { class: "row", style: { padding: "12px 0 4px" } }, b.items.map(it => h("button", { class: "chip", type: "button", onclick: () => LevelPractice({ focus: it, band: b.band }) }, icon(QUIZ_FOCUS.test(it) ? "check" : "mic"), it))), { open: mine }));
   });
   // controls
   const segOf = (opts, val, on, label) => { const s = h("div", { class: "seg", role: "group", "aria-label": label }, opts.map(([v, l]) => h("button", { type: "button", "aria-pressed": String(v === val), onclick: e => { $$("button", s).forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); on(v); } }, l))); return s; };
@@ -5366,8 +5374,8 @@ ROUTES.strategies = view => {
   const draw = () => {
     const t = norm(q.value);
     const list = allStrategies().filter(s => (filter === "all" || (filter === "saved" ? isSaved(s.id) : (s.tags || "").includes(filter))) && (!t || norm(s.name + " " + s.def + " " + (s.tags || "")).includes(t)));
-    grid.replaceChildren(...list.map(s => { const bm = h("button", { class: "iconbtn", type: "button", "aria-label": isSaved(s.id) ? "Remove from saved" : "Save", "aria-pressed": String(isSaved(s.id)), onclick: e => { e.stopPropagation(); const on = toggleSaved(s.id); e.currentTarget.setAttribute("aria-pressed", String(on)); e.currentTarget.style.color = on ? "var(--chalk-text)" : ""; toast(on ? "Saved" : "Removed from saved", "check"); if (filter === "saved") draw(); } }, icon(isSaved(s.id) ? "check" : "plus")); if (isSaved(s.id)) bm.style.color = "var(--chalk-text)";
-      return h("div", { class: "act", role: "button", tabindex: "0", onclick: () => openStrategy(s.id), onkeydown: e => { if (e.key === "Enter") openStrategy(s.id); } }, h("span", { class: "ai" }, icon("layers")), h("span", { style: { minWidth: 0, flex: 1 } }, h("h3", null, s.name), h("p", null, s.def), seen[s.id] ? h("span", { class: "small muted" }, "Viewed " + new Date(seen[s.id]).toLocaleDateString("en-GB", { day: "numeric", month: "short" })) : ""), bm); }));
+    grid.replaceChildren(); showMore(grid, list, s => { const bm = h("button", { class: "iconbtn", type: "button", "aria-label": "Save " + s.name, "aria-pressed": String(isSaved(s.id)), onclick: e => { e.stopPropagation(); const on = toggleSaved(s.id); e.currentTarget.setAttribute("aria-pressed", String(on)); e.currentTarget.style.color = on ? "var(--chalk-text)" : ""; toast(on ? "Saved" : "Removed from saved", "check"); if (filter === "saved") draw(); } }, icon(isSaved(s.id) ? "check" : "plus")); if (isSaved(s.id)) bm.style.color = "var(--chalk-text)";
+      return h("div", { class: "pair" }, h("button", { class: "act", type: "button", onclick: () => openStrategy(s.id) }, h("span", { class: "ai" }, icon("layers")), h("span", { style: { minWidth: 0, flex: 1 } }, h("h3", null, s.name), h("p", null, s.def), seen[s.id] ? h("span", { class: "small muted" }, "Viewed " + new Date(seen[s.id]).toLocaleDateString("en-GB", { day: "numeric", month: "short" })) : "")), bm); }, 12);
     more.replaceChildren(t && AI.ok ? h("div", { class: "row", style: { marginTop: "8px" } }, h("span", { class: "small muted" }, list.length ? "Looking for something else?" : "Not in the library yet."), h("button", { class: "btn sm", type: "button", onclick: () => { const name = q.value.trim().slice(0, 60); const id = "x-" + slug(name); S.academy.customStrats = S.academy.customStrats || {}; S.academy.customStrats[id] = { id, name, def: "Added from your search.", tags: "" }; Store.save("academy"); openStrategy(id); } }, icon("search"), `Look up "${q.value.trim().slice(0, 40)}"`)) : list.length ? "" : h("div", { class: "empty" }, filter === "saved" ? "Nothing saved yet. Tap + on a strategy to keep it here." : "No strategies match."));
   };
   q.addEventListener("input", draw); draw();
@@ -5398,7 +5406,7 @@ function openStrategy(id) {
         h("div", { class: "panel stack" }, h("h3", null, "How to run it"), h("ol", { class: "steps" }, (d.steps || []).map(x => h("li", null, String(x))))),
         sec("In a maths lesson", d.example), sec("Limitations", d.limitations),
         d.differentiation ? h("div", { class: "split" }, sec("Support", d.differentiation.support), sec("Stretch", d.differentiation.stretch)) : "",
-        d.expressions?.length ? h("div", { class: "panel stack" }, h("h3", null, "Useful expressions"), d.expressions.map(x => h("div", { class: "row between", style: { flexWrap: "nowrap", gap: "8px" } }, h("span", { class: "natural", style: { flex: 1 } }, String(x)), Voice.canSpeak ? h("button", { class: "iconbtn", type: "button", "aria-label": "Listen", onclick: () => Voice.speak(String(x)).catch(() => {}) }, icon("speaker")) : ""))) : "",
+        d.expressions?.length ? h("div", { class: "panel stack" }, h("h3", null, "Useful expressions"), d.expressions.map(x => h("div", { class: "row between", style: { flexWrap: "nowrap", gap: "8px" } }, h("span", { class: "natural", style: { flex: 1 } }, String(x)), Voice.canSpeak ? h("button", { class: "iconbtn", type: "button", "aria-label": sayWhat(String(x)), onclick: () => Voice.speak(String(x)).catch(() => {}) }, icon("speaker")) : ""))) : "",
         h("div", { class: "section-h" }, h("h2", null, "Make it yours")),
         h("div", { class: "grid-acts" },
           h("button", { class: "act", type: "button", onclick: () => explainStrategy(s, d) }, h("span", { class: "ai" }, icon("mic")), h("span", null, h("h3", null, "Explain it to a colleague"), h("p", null, "One minute, out loud, without reading."))),
@@ -5581,7 +5589,7 @@ function emojiDemo(spec, say) {
   });
 }
 const vSpeak = t => Voice.canSpeak ? Voice.speak(t, { rate: (S.profile.settings.rate || 1) * 0.95 }).catch(() => toast("Tap again to hear it.", "speaker")) : toast("Audio isn't available in this browser.", "speaker");
-const audioBtn = (t, label = "Listen") => Voice.canSpeak ? h("button", { class: "btn sm", type: "button", onclick: () => vSpeak(t) }, icon("speaker"), label) : h("span", { class: "small muted" }, "Audio not available here");
+const audioBtn = (t, label = "Listen") => Voice.canSpeak ? h("button", { class: "btn sm", type: "button", "aria-label": sayWhat(t, label), onclick: () => vSpeak(t) }, icon("speaker"), label) : h("span", { class: "small muted" }, "Audio not available here");
 const regLabel = { n: "Neutral", c: "Conversational", i: "Informal", f: "Formal" };
 
 /* ---------- AI card details (cached per item) ---------- */
@@ -5599,7 +5607,7 @@ function evalView(r) {
   const lab = { vocabulary: "Vocabulary accuracy", grammar: "Grammar", structure: "Sentence structure", naturalness: "Naturalness", context: "Fits the situation", explaining: "Explains the situation" };
   return h("div", { class: "panel stack" }, h("div", { class: "row", style: { gap: "8px" } }, h("span", { class: "pill " + (r.ok ? "good" : "red") }, r.ok ? "Used correctly" : "Not quite yet")),
     h("div", { class: "skills" }, Object.entries(lab).map(([k, l]) => { const v = clamp(+r.scores?.[k] || 0, 0, 10); return h("div", { class: "skill" }, h("span", null, l), h("div", { class: "bar " + (v >= 7 ? "good" : "") }, h("i", { style: { width: v * 10 + "%" } })), h("b", null, v)); })),
-    r.corrected && norm(r.corrected) !== norm(r.natural || "") ? h("p", null, h("b", null, "Corrected: "), String(r.corrected)) : "", r.natural ? h("div", { class: "natural row between", style: { flexWrap: "nowrap", gap: "8px" } }, h("span", null, String(r.natural)), Voice.canSpeak ? h("button", { class: "iconbtn", type: "button", "aria-label": "Listen", onclick: () => vSpeak(r.natural) }, icon("speaker")) : "") : "", r.tip ? h("p", { class: "small muted" }, String(r.tip)) : "");
+    r.corrected && norm(r.corrected) !== norm(r.natural || "") ? h("p", null, h("b", null, "Corrected: "), String(r.corrected)) : "", r.natural ? h("div", { class: "natural row between", style: { flexWrap: "nowrap", gap: "8px" } }, h("span", null, String(r.natural)), Voice.canSpeak ? h("button", { class: "iconbtn", type: "button", "aria-label": sayWhat(r.natural), onclick: () => vSpeak(r.natural) }, icon("speaker")) : "") : "", r.tip ? h("p", { class: "small muted" }, String(r.tip)) : "");
 }
 
 /* ---------- the 10-step learning flow for one item ---------- */
@@ -5633,7 +5641,7 @@ function learnItem(item, { onDone, embedded } = {}) {
     }
     if (s === "reveal") {
       const body = h("div", { class: "stack", style: { gap: "10px" } });
-      side.append(h("span", { class: "eyebrow" }, "3 · Understand"), h("div", { class: "row between", style: { alignItems: "flex-end" } }, h("div", { class: "vword" }, item.w), audioBtn(item.w)), h("div", { class: "row", style: { gap: "8px" } }, h("span", { class: "var" }, item.ar), h("span", { class: "pill" }, item.lv), item.type === "act" ? h("span", { class: "pill" }, regLabel[item.reg] || "Neutral") : ""), item.ex ? h("div", { class: "natural row between", style: { flexWrap: "nowrap", gap: "8px" } }, h("span", null, item.ex), Voice.canSpeak ? h("button", { class: "iconbtn", type: "button", "aria-label": "Listen to the example", onclick: () => vSpeak(item.ex) }, icon("speaker")) : "") : "", item.f ? h("p", { class: "small muted" }, item.f) : "", body,
+      side.append(h("span", { class: "eyebrow" }, "3 · Understand"), h("div", { class: "row between", style: { alignItems: "flex-end" } }, h("div", { class: "vword" }, item.w), audioBtn(item.w)), h("div", { class: "row", style: { gap: "8px" } }, h("span", { class: "var" }, item.ar), h("span", { class: "pill" }, item.lv), item.type === "act" ? h("span", { class: "pill" }, regLabel[item.reg] || "Neutral") : ""), item.ex ? h("div", { class: "natural row between", style: { flexWrap: "nowrap", gap: "8px" } }, h("span", null, item.ex), Voice.canSpeak ? h("button", { class: "iconbtn", type: "button", "aria-label": sayWhat(item.ex), onclick: () => vSpeak(item.ex) }, icon("speaker")) : "") : "", item.f ? h("p", { class: "small muted" }, item.f) : "", body,
         h("button", { class: "btn primary", type: "button", onclick: () => step(3) }, icon("mic"), "Now say it"));
       const draw = d => { if (!d) { body.replaceChildren(AI.ok ? "" : h("p", { class: "small muted" }, "More examples appear when the AI coach is connected.")); return; }
         body.replaceChildren(h("p", null, String(d.definition || "")), (d.examples || []).length ? h("ul", { class: "steps" }, d.examples.slice(0, 2).map(x => h("li", null, String(x)))) : "", d.collocations?.length ? h("div", { class: "row" }, d.collocations.slice(0, 3).map(x => h("span", { class: "chip" }, String(x)))) : "", d.situations?.length ? h("p", { class: "small" }, h("b", null, "When you'd use it: "), d.situations.slice(0, 2).join(" · ")) : "", d.nuance ? h("p", { class: "small muted" }, String(d.nuance)) : "", d.related?.length ? h("p", { class: "small muted" }, "Related: " + d.related.slice(0, 4).join(", ")) : ""); };
@@ -5830,18 +5838,22 @@ ROUTES.visual = view => {
   const P = vDailyPlan();
   view.append(h("section", { class: "hero" }, h("div", { class: "stack", style: { gap: "8px", position: "relative", zIndex: 1 } }, h("span", { class: "eyebrow", style: { color: "var(--hero-muted)" } }, Level.known() ? `Today · for your level, ${lvLabel(vLevel())}` : "Today · starting with everyday basics"), h("h2", null, `${P.newObjs.length + P.newActs.length} new, 1 comparison, a scene${P.review.length ? ` and ${P.review.length} to review` : ""}`), h("p", null, "Look first, then reveal the English, hear it, say it, and use it in your own sentence. Words come back later in different forms.")),
     h("div", { class: "row", style: { position: "relative", zIndex: 1 } }, h("button", { class: "btn primary", type: "button", onclick: VDaily }, icon("play"), "Start today's session"), due.length ? h("button", { class: "btn glass", type: "button", onclick: () => VReview() }, `Review ${due.length}`) : "")));
+  view.append(h("div", { class: "notice info" }, icon("target"), h("span", null, h("b", null, "Why simple words on the way to C1? "), "You may know most of these. C1 speakers don't use harder words all the time: they name everyday things and actions quickly and exactly (pour, peel, lean, hand out). Skip what you know, and use the rest in full sentences.")));
   view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("h3", null, "Your words and actions"), h("span", { class: "small muted" }, `${all.length} in the library`)), h("div", { class: "row", style: { gap: "14px" } }, V_STAGES.map(([k, l]) => h("span", { class: "vst " + k }, h("i"), `${l}: ${counts[k]}`))), h("p", { class: "small muted" }, "Mastered needs correct use in your own sentences on separate days. Viewing a card only counts as introduced.")));
   let tab = S.recent.vtab || "actions";
-  const seg = h("div", { class: "seg", role: "tablist", "aria-label": "Section" }, [["actions", "Actions"], ["objects", "Objects"], ["compare", "Compare"], ["scenes", "Scenes"]].map(([k, l]) => h("button", { type: "button", role: "tab", "aria-pressed": String(k === tab), onclick: e => { tab = k; S.recent.vtab = k; $$("button", seg).forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); draw(); } }, l)));
+  const seg = h("div", { class: "seg", role: "tablist", "aria-label": "Section" }, [["actions", "Actions"], ["objects", "Objects"], ["compare", "Compare"], ["scenes", "Scenes"]].map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": String(k === tab), onclick: e => { tab = k; S.recent.vtab = k; $$("button", seg).forEach(b => b.setAttribute("aria-selected", "false")); e.currentTarget.setAttribute("aria-selected", "true"); draw(); } }, l)));
   const body = h("div", { class: "stack", style: { gap: "16px" } });
   view.append(h("div", { style: { overflowX: "auto" } }, seg), body);
   const card = it => h("button", { class: "vcard", type: "button", onclick: () => openItem(it.id) }, visualFor(it, { small: true }), h("b", null, it.w), h("div", { class: "row between", style: { gap: "4px" } }, vStageEl(it.id), h("span", { class: "small muted" }, it.lv)));
+  /* eight cards at a time, so the page opens fast */
+  const lazyGrid = xs => { const g = h("div", { class: "vgrid" }), w = h("div", { class: "stack" }, g); let at = 0; const b = h("button", { class: "btn sm", type: "button", style: { alignSelf: "center", justifySelf: "center" }, onclick: () => { const f = add(16); f?.focus({ preventScroll: true }); } });
+    const add = n => { const part = xs.slice(at, at + n).map(card); at += part.length; g.append(...part); if (at < xs.length) { b.textContent = `Show ${Math.min(16, xs.length - at)} more of ${xs.length - at}`; w.append(b); } else b.remove(); return part[0]; }; add(8); return w; };
   const draw = () => {
     body.replaceChildren();
-    if (tab === "actions") A_CATS.forEach(([c, n]) => { const xs = ACTIONS.filter(a => a.c === c); body.append(h("div", { class: "section-h" }, h("h2", null, n), h("span", { class: "small muted" }, `${xs.filter(a => VSVG[a.w]).length} drawn demos · ${xs.length} actions`)), h("div", { class: "vgrid" }, vOrder(xs).map(card))); });
+    if (tab === "actions") A_CATS.forEach(([c, n]) => { const xs = ACTIONS.filter(a => a.c === c); body.append(h("div", { class: "section-h" }, h("h2", null, n), h("span", { class: "small muted" }, `${xs.filter(a => VSVG[a.w]).length} drawn demos · ${xs.length} actions`)), lazyGrid(vOrder(xs))); });
     if (tab === "objects") {
-      const sel = h("div", { class: "row" }); let cat = S.recent.vcat || V_CATS[0].id; const grid = h("div", { class: "vgrid" });
-      const drawCat = () => { $$("button", sel).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === cat))); grid.replaceChildren(...vOrder(V_CATS.find(c => c.id === cat).items).map(card)); };
+      const sel = h("div", { class: "row" }); let cat = S.recent.vcat || V_CATS[0].id; const grid = h("div");
+      const drawCat = () => { $$("button", sel).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === cat))); grid.replaceChildren(lazyGrid(vOrder(V_CATS.find(c => c.id === cat).items))); };
       V_CATS.forEach(c => sel.append(h("button", { class: "chip", type: "button", "data-c": c.id, onclick: () => { cat = c.id; S.recent.vcat = cat; drawCat(); } }, c.e + " " + c.name)));
       body.append(sel, h("p", { class: "small muted" }, "Objects currently use clear icon placeholders. Real photos can replace them later without changing anything else."), grid); drawCat();
     }
@@ -5963,7 +5975,7 @@ function branchPage(view, b) {
   const groups = by === "grade" ? GRADES.map(G => [`Introduced in Grade ${G.n}`, ts.filter(t => t.g1 === G.n)]) : [1, 2, 3, 4].map(L => [MATH_LEVELS[L], ts.filter(t => t.lv === L)]);
   groups.filter(([, l]) => l.length).forEach(([name, list], i) => {
     const done = list.filter(t => ["secure", "mastered"].includes(mStatus(t.id))).length;
-    view.append(h("details", { class: "panel flat", open: i < 2 ? true : null, style: { padding: "6px 8px" } }, h("summary", { class: "row between", style: { cursor: "pointer", padding: "10px", listStyle: "none" } }, h("b", null, name), h("span", { class: "small muted mono" }, `${done}/${list.length}`)), h("div", { class: "stack", style: { gap: "2px" } }, list.map(t => topicRow(t)))));
+    view.append(lazyDetails(h("span", null, name, " ", h("span", { class: "small muted mono" }, `${done}/${list.length}`)), () => h("div", { class: "stack", style: { gap: "2px" } }, list.map(t => topicRow(t))), { open: i < 2 }));
   });
   if (!ts.length) view.append(h("div", { class: "empty" }, `This branch has no topics for Grade ${g}. Set the grade to All to see everything.`));
 }
@@ -5984,7 +5996,7 @@ function openMath(id, tab) {
     const tabs = [["learn", "Learn"], ...(t.viz ? [["visual", "Interactive"]] : []), ["practice", "Practice"], ["explain", "Explain it"], ["apply", "Real life"]];
     let cur = tab || "learn"; const seg = h("div", { class: "seg mtabs", role: "tablist" }); const host = h("div", { class: "stack", style: { gap: "16px" } });
     const ctx = { t, b, drawHead, lesson: null, go: (k, extra) => { cur = k; ctx.extra = extra; drawSeg(); drawTab(); } };
-    const drawSeg = () => seg.replaceChildren(...tabs.map(([k, l]) => h("button", { type: "button", role: "tab", "aria-pressed": String(k === cur), onclick: () => ctx.go(k) }, l)));
+    const drawSeg = () => seg.replaceChildren(...tabs.map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": String(k === cur), onclick: () => ctx.go(k) }, l)));
     const drawTab = () => { runCleanupLocal(); host.replaceChildren(); ({ learn: mLearn, visual: mVisual, practice: mPractice, explain: mExplain, apply: mApply })[cur](host, ctx); };
     view.append(h("div", { style: { overflowX: "auto" } }, seg), host); drawSeg(); drawTab(); setCleanup(() => runCleanupLocal());
   });
@@ -6014,7 +6026,7 @@ function mLearn(host, ctx) {
     const gx = genExampleBlock(t); if (gx) body.append(h("p", { class: "small muted" }, "Want more? These examples are generated and checked by the app:"), gx);
     if (l.misconceptions?.length) body.append(h("div", { class: "wsec" }, h("h3", null, "Common misconceptions"), l.misconceptions.map(m => h("div", { class: "mistake" }, h("div", { class: "o", style: { textDecoration: "none" } }, "✗ " + m.wrong), h("div", { class: "n" }, "✓ " + m.fix)))));
     if (l.terms?.length) body.append(h("div", { class: "wsec" }, h("div", { class: "row between" }, h("h3", null, "Maths vocabulary"), h("span", { class: "small muted" }, "Tap a term to learn it deeply")), h("div", { class: "compare" }, l.terms.map(x => h("button", { class: "cmp", type: "button", style: { textAlign: "left" }, onclick: () => openWord(x.term, { context: "mathematics" }) }, h("b", null, String(x.term)), h("p", null, String(x.simple || "")), S.profile.settings.arabic && x.arabic ? h("p", { lang: "ar", style: { direction: "rtl", textAlign: "right", color: "var(--chalk-text)" } }, String(x.arabic)) : "")))));
-    if (l.teachIt) body.append(h("div", { class: "panel stack" }, h("h3", null, "Teach it in English"), l.teachIt.hook ? h("p", null, h("b", null, "Open with: "), "“" + l.teachIt.hook + "”") : "", (l.teachIt.phrases || []).map(x => h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", null, "“" + x + "”"), Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": "Listen", onclick: () => Voice.speak(String(x)).catch(() => {}) }, icon("speaker")) : "")), h("div", { class: "row" }, h("button", { class: "btn primary sm", type: "button", onclick: () => ctx.go("explain") }, icon("mic"), "Explain it out loud"))));
+    if (l.teachIt) body.append(h("div", { class: "panel stack" }, h("h3", null, "Teach it in English"), l.teachIt.hook ? h("p", null, h("b", null, "Open with: "), "“" + l.teachIt.hook + "”") : "", (l.teachIt.phrases || []).map(x => h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", null, "“" + x + "”"), Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": sayWhat(String(x)), onclick: () => Voice.speak(String(x)).catch(() => {}) }, icon("speaker")) : "")), h("div", { class: "row" }, h("button", { class: "btn primary sm", type: "button", onclick: () => ctx.go("explain") }, icon("mic"), "Explain it out loud"))));
     if (l.connections?.length) body.append(h("div", { class: "row" }, h("span", { class: "small muted" }, "Related:"), l.connections.map(c => { const m = MATH_TOPICS.find(x => norm(x.t).includes(norm(c)) || norm(c).includes(norm(x.t).split(" ").slice(0, 2).join(" "))); return m && m.id !== t.id ? h("button", { class: "chip", type: "button", onclick: () => openMath(m.id) }, m.t) : h("span", { class: "chip", style: { opacity: .7 } }, String(c)); })));
     body.append(h("div", { class: "row", style: { justifyContent: "center" } }, h("button", { class: "linkbtn small", type: "button", onclick: async () => { delete S.lessons[mLessonKey(t)]; lsSet("fm.lessons", S.lessons); ctx.lesson = null; load(); } }, icon("replay"), "Write a fresh version")));
   };
@@ -6432,7 +6444,7 @@ ROUTES.reallife = view => {
 RL_CATS.forEach(c => { ROUTES["rl-" + c.id] = view => {
   view.append(h("div", { class: "row", style: { paddingTop: "8px", gap: "16px", flexWrap: "nowrap", alignItems: "flex-start" } }, rlTile(c, 56), h("div", { style: { minWidth: 0 } }, h("a", { class: "eyebrow", href: "#reallife", style: { textDecoration: "none" } }, "Real-Life English · " + c.id), h("h1", null, c.name), h("p", { class: "muted" }, c.d))));
   view.append(h("div", { class: "panel flat stack", style: { gap: "2px", padding: "6px" } }, RL_SITS.filter(s => s.c === c.id).map(s => rlRow(s))));
-  view.append(h("div", { class: "section-h" }, h("h2", null, "Useful phrases for this area")), h("div", { class: "stack" }, c.phrases.map(p => h("div", { class: "row between panel flat", style: { flexWrap: "nowrap", padding: "12px 14px" } }, h("span", null, "“" + p + "”"), Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": "Listen", onclick: () => Voice.speak(p).catch(() => {}) }, icon("speaker")) : ""))));
+  view.append(h("div", { class: "section-h" }, h("h2", null, "Useful phrases for this area")), h("div", { class: "stack" }, c.phrases.map(p => h("div", { class: "row between panel flat", style: { flexWrap: "nowrap", padding: "12px 14px" } }, h("span", null, "“" + p + "”"), Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": sayWhat(p), onclick: () => Voice.speak(p).catch(() => {}) }, icon("speaker")) : ""))));
 }; });
 
 async function rlPrep(s, d, fresh) {
@@ -6445,7 +6457,7 @@ function openSituation(id, diff) {
   setResume({ kind: "reallife", params: { id }, label: "Real life: " + s.t });
   launchFocus("Real-Life English · " + c.name, s.t, view => {
     const body = h("div", { class: "stack", style: { gap: "16px" } }); view.append(body);
-    const offline = () => body.replaceChildren(h("div", { class: "prompt-card" }, h("span", { class: "eyebrow" }, c.name), h("div", { class: "q" }, s.t), h("p", null, "You'll talk with " + s.who + ".")), h("div", { class: "notice" }, icon("help"), h("span", null, "The role-play is played by the AI coach, which isn't connected in this view. You can still practise the key phrases for this area below.")), h("div", { class: "stack" }, c.phrases.map(p => h("div", { class: "row between panel flat", style: { flexWrap: "nowrap", padding: "12px 14px" } }, h("span", null, "“" + p + "”"), Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": "Listen", onclick: () => Voice.speak(p).catch(() => {}) }, icon("speaker")) : ""))));
+    const offline = () => body.replaceChildren(h("div", { class: "prompt-card" }, h("span", { class: "eyebrow" }, c.name), h("div", { class: "q" }, s.t), h("p", null, "You'll talk with " + s.who + ".")), h("div", { class: "notice" }, icon("help"), h("span", null, "The role-play is played by the AI coach, which isn't connected in this view. You can still practise the key phrases for this area below.")), h("div", { class: "stack" }, c.phrases.map(p => h("div", { class: "row between panel flat", style: { flexWrap: "nowrap", padding: "12px 14px" } }, h("span", null, "“" + p + "”"), Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": sayWhat(p), onclick: () => Voice.speak(p).catch(() => {}) }, icon("speaker")) : ""))));
     const load = async fresh => {
       if (!AI.ok && !(await Store.getLesson("rlp-" + s.id.slice(3) + "-" + d))) return offline();
       body.replaceChildren(h("div", { class: "skel", style: { height: "180px" } }), h("p", { class: "small muted", style: { textAlign: "center" } }, "Setting the scene…"));
@@ -6658,7 +6670,7 @@ function showGate() {
       pw2 ? h("label", { class: "gate-l" }, "Confirm password", pw2) : "",
       h("label", { class: "row small", style: { gap: "8px", flexWrap: "nowrap", alignItems: "center" } }, remember, "Keep me signed in on this device"),
       err, go2);
-    const tabs = h("div", { class: "seg gate-seg", role: "tablist" }, [["create", "Create account"], ["signin", "Sign in"]].map(([k, l]) => h("button", { type: "button", role: "tab", "aria-pressed": String(mode === k), disabled: k === "create" && hasAcc ? true : null, title: k === "create" && hasAcc ? "An account already exists for FluentMind" : null, onclick: () => { mode = k; draw(); } }, l)));
+    const tabs = h("div", { class: "seg gate-seg", role: "tablist" }, [["create", "Create account"], ["signin", "Sign in"]].map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": String(mode === k), disabled: k === "create" && hasAcc ? true : null, title: k === "create" && hasAcc ? "An account already exists for FluentMind" : null, onclick: () => { mode = k; draw(); } }, l)));
     gate.replaceChildren(h("div", { class: "gate-in" },
       h("div", { class: "gate-brand" }, h("span", { class: "brand-mark" }, h("span")), h("span", { class: "brand-name" }, "FluentMind", h("small", null, "Teacher Fluency"))),
       h("div", { class: "gate-hero" }, h("h1", null, "Think naturally.", h("br"), h("span", null, "Speak confidently.")), h("p", { class: "muted" }, "Your English fluency and teaching coach: real conversations, real-life situations, maths and teaching academies, all in one place.")),
@@ -6673,8 +6685,8 @@ function hideGate() { $("#gate")?.remove(); document.body.classList.remove("gate
 /* Settings: manage the sign-in */
 function authPanel() {
   const r = Auth.rec; const box = h("div", { class: "panel stack", id: "auth-panel" });
-  box.append(h("div", { class: "row between" }, h("h3", null, "Sign-in"), h("span", { class: "pill " + (r ? "good" : "") }, r ? "On" : "Off")));
-  if (!r) { box.append(h("p", { class: "small muted" }, "Add an email and password that FluentMind asks for when it opens."), h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { S.profile.authSkipped = false; Store.save("profile"); showGate(); } }, icon("lock"), "Set up email and password"))); return box; }
+  box.append(h("div", { class: "row between" }, h("h3", null, "Sign-in"), h("span", { class: "pill " + (r ? "good" : "chalk") }, r ? "On" : "Recommended")));
+  if (!r) { box.append(h("p", { class: "small muted" }, "Protect your progress: FluentMind will ask for your email and password when it opens, so a person holding your phone can't use it. Choose a password you will remember, because it can't be reset by email."), h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { S.profile.authSkipped = false; Store.save("profile"); showGate(); } }, icon("lock"), "Set up email and password"))); return box; }
   const cur = h("input", { class: "field", type: "password", placeholder: "Current password", autocomplete: "current-password" }), n1 = h("input", { class: "field", type: "password", placeholder: "New password (8+ characters)", autocomplete: "new-password" }), msg = h("p", { class: "small" });
   box.append(h("p", { class: "small muted" }, `Signed in as ${r.email}.`),
     h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => Auth.lock() }, icon("lock"), "Sign out on this device")),
@@ -6895,7 +6907,9 @@ const School = {
   nextStep(n) { const t = this.todo(n); return t.length ? t[0] : ["check", "Take the mastery check, then move to the next stage"]; },
 };
 const plain = p => p.replace(/[\[\]]/g, "");
-const sayBtn = (t, label) => Voice.canSpeak ? h("button", { class: label ? "btn sm" : "linkbtn", type: "button", "aria-label": "Listen", onclick: () => Voice.speak(t).catch(() => {}) }, icon("speaker"), label || "") : "";
+/* every listen button says what it will play */
+const sayWhat = (t, label = "Listen") => { const s = String(t).replace(/\s+/g, " ").trim(); return label + ": " + (s.length > 80 ? s.slice(0, 77) + "…" : s); };
+const sayBtn = (t, label) => Voice.canSpeak ? h("button", { class: label ? "btn sm" : "linkbtn", type: "button", "aria-label": sayWhat(t, label || "Listen"), onclick: () => Voice.speak(t).catch(() => {}) }, icon("speaker"), label || "") : "";
 
 /* ---------- the map ---------- */
 ROUTES.school = view => {
@@ -7315,7 +7329,7 @@ function VoiceChooser() {
     const isSel = (kind, id) => Voice.engine === kind && (kind === "claude" ? true : kind === "natural" ? NaturalVoice.voiceId === id : (Voice.synthVoice?.voiceURI === id));
     const card = (kind, id, name, accent, desc) => { const sel = isSel(kind, id);
       return h("div", { class: "vvoice" + (sel ? " sel" : "") }, h("div", { class: "stack", style: { gap: "2px", minWidth: 0 } }, h("b", null, name), h("span", { class: "small muted" }, [accent, desc].filter(Boolean).join(" · "))),
-        h("div", { class: "row", style: { gap: "6px", flexWrap: "nowrap" } }, h("button", { class: "btn sm", type: "button", onclick: () => previewVoice(kind, id) }, icon("speaker"), "Listen"),
+        h("div", { class: "row", style: { gap: "6px", flexWrap: "nowrap" } }, h("button", { class: "btn sm", type: "button", "aria-label": "Listen: sample of " + name + "'s voice", onclick: () => previewVoice(kind, id) }, icon("speaker"), "Listen"),
           sel ? h("span", { class: "pill good" }, "Selected") : h("button", { class: "btn sm primary", type: "button", onclick: () => { chooseVoice(kind, id); draw(); toast(name + " is now Nada's voice.", "check"); } }, "Use")));
     };
     const group = (title, note, cards) => cards.length ? h("section", { class: "stack", style: { gap: "8px" } }, h("div", { class: "section-h" }, h("h2", null, title)), note ? h("p", { class: "small muted" }, note) : "", h("div", { class: "vlist" }, cards)) : "";
@@ -7360,7 +7374,7 @@ const IV_CATS = {
 const IV_WHO = { hr: ["HR manager", "the HR manager"], hod: ["Head of Department", "the Head of the Maths Department"], principal: ["Principal", "the School Principal"], supervisor: ["Supervisor", "the Academic Supervisor (line manager)"], panel: ["Interview panel", "an interview panel: the Principal, the Head of Maths and a senior leader trained in safer recruitment"] };
 const IV_LV = ["", "Core", "Advanced", "Challenging"];
 const IV_TY = { c: "Common", b: "Behavioural", s: "Scenario", t: "Technical", l: "Leadership", x: "Unexpected" };
-const ivSay = t => Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": "Listen", onclick: e => { e.stopPropagation(); Voice.speak(String(t)).catch(() => {}); } }, icon("speaker")) : "";
+const ivSay = t => Voice.canSpeak ? h("button", { class: "linkbtn", type: "button", "aria-label": sayWhat(t), onclick: e => { e.stopPropagation(); Voice.speak(String(t)).catch(() => {}); } }, icon("speaker")) : "";
 const ivId = (cat, q) => cat + "-" + hashStr(norm(q)).toString(36);
 const ivIsMath = q => /\bmaths?\b|mathemat|algebra|geometry|calculus|equation|fraction|desmos|geogebra|\bsat\b|\bmap\b/i.test(q);
 
@@ -7484,7 +7498,8 @@ function IVMock(id, { n = 4, only } = {}) {
   const qs = only != null ? [items[only]] : [items[0], ...ivPick({ pool: items.slice(1), n: n - 1 })];
   IVRun({ qs, who: id, title: t.short, back: "iv-" + id, follow: only != null ? 2 : 1 });
 }
-function ivPhraseSheet() { sheet((box, close) => box.append(h("h2", null, "Useful phrases"), ...IV_PHRASE_GROUPS.map(([g, ps]) => h("details", { class: "panel flat" }, h("summary", { style: { cursor: "pointer", fontWeight: 650 } }, g), h("div", { class: "stack", style: { gap: "6px", marginTop: "8px" } }, ps.map(p => h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", null, p), ivSay(p)))))), h("button", { class: "btn primary", type: "button", onclick: close }, "Back to the interview"))); }
+const ivPhrases = ps => () => h("div", { class: "stack", style: { gap: "8px", marginTop: "10px" } }, ps.map(p => h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", null, "“" + p + "”"), ivSay(p))));
+function ivPhraseSheet() { sheet((box, close) => box.append(h("h2", null, "Useful phrases"), ...IV_PHRASE_GROUPS.map(([g, ps]) => lazyDetails(g, ivPhrases(ps))), h("button", { class: "btn primary", type: "button", onclick: close }, "Back to the interview"))); }
 function ivHelpSheet(q) {
   sheet((box, close) => { box.append(h("h2", null, "Help with this question"), h("p", { class: "small muted" }, q.q));
     const host = h("div", { class: "stack" }); box.append(host, h("button", { class: "btn primary", type: "button", onclick: close }, "Back to the interview"));
@@ -7532,7 +7547,7 @@ ROUTES.interview = view => {
   view.append(h("div", { class: "section-h" }, h("h2", null, "Grow your question bank")));
   view.append(h("div", { class: "stack" }, [["ivgen", "spark", "Generate new questions with AI", "Choose the interviewer, subject, grades, curriculum and level. Nada writes fresh questions that aren't in your bank yet."], ["ivimport", "plus", "Import questions", "Paste questions from a guide, a recruiter or a colleague. Duplicates and weak questions are filtered, and each one keeps its source and date."], ["ivsources", "compass", "Sources, UAE requirements and updates", "Where the questions come from, the official UAE requirements (KHDA, SPEA, the UAE Government), and how the bank is updated."]].map(([r, ic, t, d]) => h("a", { class: "mission panel flat", href: "#" + r, style: { textDecoration: "none", color: "inherit", padding: "14px 16px" } }, h("span", { class: "mi" }, icon(ic)), h("span", { style: { minWidth: 0 } }, h("div", { class: "mt", style: { fontWeight: 650 } }, t), h("span", { class: "small muted" }, d))))));
   view.append(h("div", { class: "section-h" }, h("h2", null, "Phrases that help in any interview")));
-  view.append(h("div", { class: "stack" }, IV_PHRASE_GROUPS.map(([g, ps], i) => h("details", { class: "panel flat", open: i === 0 }, h("summary", { style: { cursor: "pointer", fontWeight: 650 } }, `${g} (${ps.length})`), h("div", { class: "stack", style: { gap: "8px", marginTop: "10px" } }, ps.map(p => h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", null, "“" + p + "”"), ivSay(p))))))));
+  view.append(h("div", { class: "stack" }, IV_PHRASE_GROUPS.map(([g, ps]) => lazyDetails(`${g} (${ps.length})`, ivPhrases(ps)))));
   view.append(h("div", { class: "notice" }, icon("bulb"), h("span", { class: "small" }, "Sample answers are examples. Use your own real experience: interviewers remember true stories, not memorised speeches.")));
 };
 function ivSimSetup() {
@@ -7547,14 +7562,14 @@ function ivSimSetup() {
 /* ---------- question bank browser ---------- */
 const IV_LISTS = [["all", "All"], ["saved", "Saved"], ["revise", "Needs revision"], ["recent", "Recent"], ["new", "Not practised"], ["mine", "Added by me"]];
 function ivBankView(view, cat0) {
-  let f = { q: "", cat: cat0 || "", who: "", subj: "", lv: 0, ty: "", list: "all" }, shown = 40;
+  let f = { q: "", cat: cat0 || "", who: "", subj: "", lv: 0, ty: "", list: "all" }, shown = 15;
   try { const sv = JSON.parse(localStorage.getItem("fm.ivf") || "null"); if (sv && !cat0) Object.assign(f, sv, { q: "" }); } catch {}
   const C = cat0 ? IV_CATS[cat0] : null;
   view.append(h("div", { style: { paddingTop: "8px" } }, h("a", { class: "eyebrow", href: "#interview", style: { textDecoration: "none" } }, "Job interview practice"), h("h1", null, C ? C.n + " questions" : "Question bank"), h("p", { class: "muted" }, C ? C.d : "Search and filter every question. Tap one to prepare it.")));
   if (cat0 === "uae") view.append(ivFactsPanel(true));
   const q = h("input", { class: "field", type: "search", placeholder: "Search: data, parent, safeguarding, Desmos…", "aria-label": "Search questions" });
-  const sel = (label, opts, key) => { const s = h("select", { class: "field", "aria-label": label, style: { minWidth: 0, flex: "1 1 140px" } }, opts.map(([v, l]) => h("option", { value: v }, l))); s.value = String(f[key]); s.addEventListener("change", () => { f[key] = key === "lv" ? +s.value : s.value; shown = 40; draw(); }); return s; };
-  const listSeg = h("div", { class: "seg", role: "group", "aria-label": "List", style: { overflowX: "auto", maxWidth: "100%" } }, IV_LISTS.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(k === f.list), onclick: e => { f.list = k; shown = 40; $$("button", listSeg).forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); draw(); } }, l)));
+  const sel = (label, opts, key) => { const s = h("select", { class: "field", "aria-label": label, style: { minWidth: 0, flex: "1 1 140px" } }, opts.map(([v, l]) => h("option", { value: v }, l))); s.value = String(f[key]); s.addEventListener("change", () => { f[key] = key === "lv" ? +s.value : s.value; shown = 15; draw(); }); return s; };
+  const listSeg = h("div", { class: "seg", role: "group", "aria-label": "List", style: { overflowX: "auto", maxWidth: "100%" } }, IV_LISTS.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(k === f.list), onclick: e => { f.list = k; shown = 15; $$("button", listSeg).forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); draw(); } }, l)));
   view.append(h("div", { class: "search" }, q), h("div", { class: "row", style: { gap: "8px" } },
     cat0 ? "" : sel("Category", [["", "All categories"], ...Object.entries(IV_CATS).map(([k, v]) => [k, v.n])], "cat"),
     sel("Interviewer", [["", "Any interviewer"], ...Object.entries(IV_WHO).map(([k, v]) => [k, v[0]])], "who"),
@@ -7567,14 +7582,14 @@ function ivBankView(view, cat0) {
     if (f.list === "saved") L = L.filter(x => ivP(x.id)?.saved); else if (f.list === "revise") L = L.filter(x => ivState(x.id) === "revise"); else if (f.list === "new") L = L.filter(x => ivState(x.id) === "new"); else if (f.list === "mine") L = L.filter(x => x.mine);
     else if (f.list === "recent") L = L.filter(x => ivP(x.id)?.last && now - ivP(x.id).last < 30 * 864e5).sort((a, b) => ivP(b.id).last - ivP(a.id).last);
     return L; };
-  const row = x => { const p = ivP(x.id); return h("div", { class: "mission mrow", role: "button", tabindex: "0", onclick: () => IVQuestion(x.id), onkeydown: e => { if (e.key === "Enter") IVQuestion(x.id); } }, ivDot(x.id),
-    h("span", { style: { minWidth: 0, flex: 1 } }, h("span", { class: "mt", style: { fontWeight: 550, display: "block" } }, x.q), h("span", { class: "small muted" }, [cat0 ? x.comp : IV_CATS[x.cat]?.n, IV_LV[x.lv], IV_TY[x.ty], p?.lastScore != null ? "last " + fm(p.lastScore) + "/10" : null, x.mine ? (x.src === "AI" ? "AI" : "imported") : null].filter(Boolean).join(" · "))),
-    h("button", { class: "linkbtn", type: "button", "aria-label": p?.saved ? "Remove from saved" : "Save question", "aria-pressed": String(!!p?.saved), onclick: e => { e.stopPropagation(); ivPset(x.id, r => r.saved = !r.saved); draw(); } }, p?.saved ? "★" : "☆")); };
+  const row = x => { const p = ivP(x.id); return h("div", { class: "pair" }, h("button", { class: "mission mrow", type: "button", onclick: () => IVQuestion(x.id) }, ivDot(x.id),
+    h("span", { style: { minWidth: 0, flex: 1 } }, h("span", { class: "mt", style: { fontWeight: 550, display: "block" } }, x.q), h("span", { class: "small muted" }, [cat0 ? x.comp : IV_CATS[x.cat]?.n, IV_LV[x.lv], IV_TY[x.ty], p?.lastScore != null ? "last " + fm(p.lastScore) + "/10" : null, x.mine ? (x.src === "AI" ? "written by AI, reviewed by you" : "imported by you") : null].filter(Boolean).join(" · ")))),
+    h("button", { class: "linkbtn star", type: "button", "aria-label": "Save question: " + x.q, "aria-pressed": String(!!p?.saved), onclick: e => { e.stopPropagation(); ivPset(x.id, r => r.saved = !r.saved); draw(); } }, p?.saved ? "★" : "☆")); };
   const draw = () => { try { localStorage.setItem("fm.ivf", JSON.stringify(Object.assign({}, f, { q: "" }))); } catch {}
     const L = filtered(); head.replaceChildren(h("b", null, `${L.length} question${L.length === 1 ? "" : "s"}`), L.length ? h("button", { class: "btn sm primary", type: "button", onclick: () => IVRun({ qs: ivPick({ pool: L, n: Math.min(5, L.length) }), who: f.who || (cat0 && IV_WHO[cat0] ? cat0 : "panel"), title: C ? C.n : "Practice", back: location.hash.slice(1) }) }, icon("mic"), "Practise 5 of these") : "");
     host.replaceChildren(...(L.length ? L.slice(0, shown).map(row) : [h("div", { class: "empty" }, f.list === "saved" ? "No saved questions yet. Tap ☆ on a question to save it." : f.list === "revise" ? "Nothing to revise. Answers that score under 6.5 appear here." : f.list === "mine" ? "You haven't added questions yet. Use Generate or Import." : "No question matches. Try fewer filters.")]));
-    more.replaceChildren(L.length > shown ? h("button", { class: "btn", type: "button", onclick: () => { shown += 60; draw(); } }, `Show more (${L.length - shown} left)`) : ""); };
-  q.addEventListener("input", () => { f.q = q.value; shown = 40; draw(); }); draw();
+    more.replaceChildren(L.length > shown ? h("button", { class: "btn", type: "button", onclick: () => { shown += 20; draw(); } }, `Show more (${L.length - shown} left)`) : ""); };
+  q.addEventListener("input", () => { f.q = q.value; shown = 15; draw(); }); draw();
 }
 ROUTES.ivbank = view => ivBankView(view, "");
 Object.keys(IV_CATS).forEach(c => { ROUTES["ivbank-" + c] = view => ivBankView(view, c); });
@@ -7628,13 +7643,12 @@ IV_TRACKS.forEach(t => { ROUTES["iv-" + t.id] = view => {
   view.append(h("div", { class: "panel stack" }, h("b", null, "What helps in this interview"), h("ul", { class: "stack", style: { gap: "4px", paddingLeft: "20px", margin: 0 } }, t.tips.map(x => h("li", null, x))),
     h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: () => $("#ivpractice")?.scrollIntoView({ behavior: "smooth" }) }, icon("chat"), "Jump to practice with Nada"), h("a", { class: "btn sm ghost", href: "#ivbank-" + t.id }, icon("search"), `All ${IV_CATS[t.id].n} questions (${ivCatStats(t.id).total})`))));
   view.append(h("div", { class: "section-h" }, h("h2", null, "Questions and model answers")));
-  view.append(h("div", { class: "stack" }, t.qs.map((x, i) => { const b = items[i]; return h("details", { class: "panel stack ivq" },
-    h("summary", { style: { cursor: "pointer", fontWeight: 650 } }, `${i + 1}. ${x.q}`),
+  view.append(h("div", { class: "stack" }, t.qs.map((x, i) => { const b = items[i]; return lazyDetails(`${i + 1}. ${x.q}`, () => [
     h("div", { class: "row between", style: { flexWrap: "nowrap", marginTop: "8px" } }, h("span", { class: "small muted" }, "Hear the question"), ivSay(x.q)),
     h("div", { class: "natural" }, h("b", null, "What they're looking for: "), x.look),
     h("div", { class: "stack", style: { gap: "6px" } }, h("div", { class: "row between", style: { flexWrap: "nowrap" } }, h("b", null, "Example answer"), ivSay(x.a)), h("p", { style: { margin: 0, lineHeight: 1.6 } }, x.a)),
     ivMineBox(t.id + "-" + i),
-    h("div", { class: "row" }, h("button", { class: "btn sm primary", type: "button", onclick: () => IVMock(t.id, { only: i }) }, icon("mic"), "Practise this question with Nada"), h("button", { class: "btn sm", type: "button", onclick: () => IVMine(t.id, i) }, icon("feather"), ivMine(t.id + "-" + i) ? "Change my answer" : "Build my own answer"), b ? h("button", { class: "btn sm ghost", type: "button", onclick: () => IVQuestion(b.id) }, icon("bulb"), "Preparation pack") : "")); })));
+    h("div", { class: "row" }, h("button", { class: "btn sm primary", type: "button", onclick: () => IVMock(t.id, { only: i }) }, icon("mic"), "Practise this question with Nada"), h("button", { class: "btn sm", type: "button", onclick: () => IVMine(t.id, i) }, icon("feather"), ivMine(t.id + "-" + i) ? "Change my answer" : "Build my own answer"), b ? h("button", { class: "btn sm ghost", type: "button", onclick: () => IVQuestion(b.id) }, icon("bulb"), "Preparation pack") : "")], { cls: "panel stack ivq" }); })));
   let n = IV_LEN[0][0];
   const seg = h("div", { class: "seg", role: "group", "aria-label": "Interview length" }, IV_LEN.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(k === n), onclick: e => { n = k; $$("button", seg).forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); } }, l)));
   view.append(h("section", { class: "panel stack", id: "ivpractice" }, h("span", { class: "eyebrow" }, "Practise with Nada"), h("h2", null, "Mock interview: " + t.short),
@@ -7684,9 +7698,9 @@ Rules: realistic questions a real ${IV_WHO[P.who][0]} in a UAE international sch
 Reply ONLY JSON {"questions":[{"q":"","competency":"2-4 words","type":"c|b|s|t|l|x","followUps":["",""],"why":"what this question assesses, under 15 words"}]}`, { modelTier: "default" });
       const list = (r?.questions || []).filter(x => x && x.q && String(x.q).length > 15).map(x => ({ q: String(x.q).trim(), cat: P.cat, who: P.who, lv: P.lv, ty: IV_TY[x.type] ? x.type : "c", comp: String(x.competency || P.comp || ""), f: (x.followUps || []).map(String).slice(0, 3), why: String(x.why || ""), src: "AI", gen: `${P.subj}, ${P.grades}, ${P.curr}` }));
       const seen = []; const rows = list.map(x => { const d = ivDuplicate(x.q, seen); seen.push(x); return Object.assign(x, { dup: d }); });
-      const boxes = rows.map(x => h("input", { type: "checkbox", checked: !x.dup, disabled: !!x.dup, "aria-label": "Add this question" }));
-      out.replaceChildren(h("div", { class: "section-h" }, h("h2", null, `${rows.filter(x => !x.dup).length} new questions`)), h("div", { class: "stack" }, rows.map((x, i) => h("label", { class: "panel flat row", style: { flexWrap: "nowrap", alignItems: "flex-start", gap: "10px", opacity: x.dup ? 0.55 : 1 } }, boxes[i], h("span", { class: "stack", style: { gap: "2px", minWidth: 0 } }, h("b", null, x.q), h("span", { class: "small muted" }, [IV_TY[x.ty], x.comp, x.why].filter(Boolean).join(" · ")), x.dup ? h("span", { class: "small", style: { color: "var(--warn)" } }, "Already in your bank: " + x.dup.q) : h("span", { class: "small muted" }, "Follow-ups: " + x.f.join(" / ")))))),
-        h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { const add = rows.filter((x, i) => boxes[i].checked && !x.dup).map(({ dup, ...x }) => x); const k = ivAddMine(add); toast(`${k} question${k === 1 ? "" : "s"} added to your bank.`, "check"); location.hash = "ivbank-" + P.cat; } }, icon("plus"), "Add the ticked questions"), h("button", { class: "btn ghost", type: "button", onclick: () => go2.click() }, icon("shuffle"), "Generate different ones")));
+      const boxes = rows.map(x => h("input", { type: "checkbox", disabled: !!x.dup, "aria-label": "Add: " + x.q }));
+      out.replaceChildren(h("div", { class: "section-h" }, h("h2", null, `${rows.filter(x => !x.dup).length} new questions`)), h("p", { class: "small muted" }, "Written by AI, so read each one first. Tick only the questions that are correct and useful. Nothing is added until you do."), h("div", { class: "stack" }, rows.map((x, i) => h("label", { class: "panel flat row", style: { flexWrap: "nowrap", alignItems: "flex-start", gap: "10px", opacity: x.dup ? 0.55 : 1 } }, boxes[i], h("span", { class: "stack", style: { gap: "2px", minWidth: 0 } }, h("b", null, x.q), h("span", { class: "small muted" }, [IV_TY[x.ty], x.comp, x.why].filter(Boolean).join(" · ")), x.dup ? h("span", { class: "small", style: { color: "var(--warn)" } }, "Already in your bank: " + x.dup.q) : h("span", { class: "small muted" }, "Follow-ups: " + x.f.join(" / ")))))),
+        h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { const add = rows.filter((x, i) => boxes[i].checked && !x.dup).map(({ dup, ...x }) => x); const k = ivAddMine(add); if (!add.length) return toast("Tick at least one question first.", "help"); toast(`${k} question${k === 1 ? "" : "s"} added to your bank.`, "check"); location.hash = "ivbank-" + P.cat; } }, icon("plus"), "Add the ticked questions"), h("button", { class: "btn ghost", type: "button", onclick: () => go2.click() }, icon("shuffle"), "Generate different ones")));
     } catch (e) { out.replaceChildren(errorPanel(AI.errText(e), () => go2.click())); }
     go2.disabled = false;
   });
@@ -7719,9 +7733,9 @@ Reply ONLY JSON {"items":[{"i":0,"cat":"","who":"","type":"","level":1,"competen
     } catch (e) { toast("Couldn't use the AI to sort them, so keywords were used instead.", "help"); } }
     rows.forEach(x => { if (!x.bad && !x.dup) { x.cat = x.cat || ivGuessCat(x.q); x.who = x.who || (IV_WHO[x.cat] ? x.cat : "panel"); x.ty = x.ty || "c"; x.lv = x.lv || 2; } });
     btn.disabled = false;
-    const ok = rows.filter(x => !x.bad && !x.dup); const boxes = ok.map(() => h("input", { type: "checkbox", checked: true, "aria-label": "Import this question" }));
+    const ok = rows.filter(x => !x.bad && !x.dup); const boxes = ok.map(x => h("input", { type: "checkbox", "aria-label": "Import: " + x.q }));
     const catSel = x => { const s = h("select", { class: "field", style: { maxWidth: "200px" } }, Object.entries(IV_CATS).map(([k, v]) => h("option", { value: k }, v.n))); s.value = x.cat; s.addEventListener("change", () => x.cat = s.value); return s; };
-    out.replaceChildren(h("div", { class: "section-h" }, h("h2", null, `${ok.length} ready to import`), h("span", { class: "small muted" }, `${rows.filter(x => x.dup).length} duplicates · ${rows.filter(x => x.bad).length} rejected`)),
+    out.replaceChildren(h("div", { class: "section-h" }, h("h2", null, `${ok.length} to review`), h("span", { class: "small muted" }, `Tick the ones you checked · ${rows.filter(x => x.dup).length} duplicates · ${rows.filter(x => x.bad).length} rejected`)),
       h("div", { class: "stack" }, ok.map((x, i) => h("div", { class: "panel flat row", style: { flexWrap: "wrap", gap: "10px", alignItems: "center" } }, boxes[i], h("span", { style: { flex: "1 1 240px", minWidth: 0 } }, h("b", null, x.q), h("br"), h("span", { class: "small muted" }, [IV_TY[x.ty], IV_LV[x.lv], x.comp].filter(Boolean).join(" · "))), catSel(x)))),
       rows.some(x => x.dup || x.bad) ? h("details", { class: "panel flat" }, h("summary", { style: { cursor: "pointer" } }, "Not imported, and why"), h("div", { class: "stack", style: { gap: "6px", marginTop: "8px" } }, rows.filter(x => x.dup || x.bad).map(x => h("div", { class: "small" }, h("b", null, x.q || "(empty line)"), " · ", x.dup ? "duplicate of: " + x.dup.q : x.bad)))) : "",
       ok.length ? h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => { const add = ok.filter((x, i) => boxes[i].checked).map(x => ({ q: x.q, cat: x.cat, who: x.who, ty: x.ty, lv: x.lv, comp: x.comp, f: x.f, src: "IMP", srcName: sname.value.trim(), srcUrl: surl.value.trim() })); const k = ivAddMine(add); toast(`${k} question${k === 1 ? "" : "s"} imported.`, "check"); location.hash = "ivbank"; } }, icon("plus"), "Import the ticked questions")) : "");
@@ -7731,8 +7745,8 @@ Reply ONLY JSON {"items":[{"i":0,"cat":"","who":"","type":"","level":1,"competen
 /* ---------- sources, official UAE requirements and how the bank is updated ---------- */
 function ivFactsPanel(short) {
   return h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("h3", null, "Official UAE requirements"), h("span", { class: "pill good" }, "Official")),
-    h("p", { class: "small muted" }, `Summarised from official pages, reviewed ${IV_BANK_VERSION}. Rules change: check the authority's site before you rely on them. These are requirements, not interview questions. The practice questions in this category are written by FluentMind and are not official SPEA, KHDA or Ministry questions.`),
-    h("div", { class: "stack", style: { gap: "8px" } }, (short ? IV_UAE_FACTS.slice(0, 6) : IV_UAE_FACTS).map(f => h("div", { class: "mistake" }, h("div", { class: "row between", style: { gap: "6px" } }, h("b", null, f.topic), h("span", { class: "pill" }, f.scope)), h("div", { class: "e" }, f.t), h("a", { class: "small", href: IV_SOURCES[f.src].u, target: "_blank", rel: "noopener" }, IV_SOURCES[f.src].n)))),
+    h("p", { class: "small muted" }, `Summarised from official pages, last checked ${dayLabel(IV_FACTS_CHECKED)}. Rules change: check the authority's site before you rely on them. These are requirements, not interview questions. The practice questions in this category are written by FluentMind and are not official SPEA, KHDA or Ministry questions.`),
+    showMore(h("div", { class: "stack", style: { gap: "8px" } }), short ? IV_UAE_FACTS.slice(0, 4) : IV_UAE_FACTS, f => h("div", { class: "mistake" }, h("div", { class: "row between", style: { gap: "6px" } }, h("b", null, f.topic), h("span", { class: "pill" }, f.scope)), h("div", { class: "e" }, f.t), h("a", { class: "small", href: IV_SOURCES[f.src].u, target: "_blank", rel: "noopener" }, IV_SOURCES[f.src].n), h("span", { class: "small muted" }, [IV_SOURCES[f.src].d, "checked " + dayLabel(IV_FACTS_CHECKED)].filter(Boolean).join(" · "))), 6),
     short ? h("a", { class: "btn sm", href: "#ivsources" }, `All ${IV_UAE_FACTS.length} requirements and sources`) : "");
 }
 ROUTES.ivsources = view => {
@@ -7747,7 +7761,7 @@ ROUTES.ivsources = view => {
     h("p", { class: "small muted" }, "Also checked: the CHK Education interview guide link you shared returns 'page not found' (checked 2026-11-30), so it couldn't be used.")));
   view.append(h("div", { class: "panel stack" }, h("h3", null, "How the bank is updated"),
     h("ul", { class: "stack", style: { gap: "6px", paddingLeft: "20px", margin: 0 } },
-      h("li", null, h("b", null, "Built-in bank (version " + IV_BANK_VERSION + "): "), "written in FluentMind's own words and checked against the sources above. New questions arrive with an app update and keep your progress."),
+      h("li", null, h("b", null, "Built-in bank (last reviewed " + dayLabel(IV_BANK_VERSION) + "): "), "written in FluentMind's own words and checked against the sources above. New questions arrive with an app update and keep your progress."),
       h("li", null, h("b", null, "Generate: "), "the AI coach writes new questions for your category, interviewer, subject, grades, curriculum and level, avoiding the ones you already have."),
       h("li", null, h("b", null, "Import: "), "paste questions from any source you're allowed to use. Duplicates and weak questions are filtered, and the source and date are recorded."),
       h("li", null, h("b", null, "Your progress: "), "practised, saved and weak questions are remembered in your account, so practice focuses on what you need.")),
@@ -7812,6 +7826,7 @@ window.addEventListener("unhandledrejection", e => { const r = e && e.reason; er
 let ivLastPage = "today"; window.addEventListener("hashchange", () => { const k = (location.hash || "#today").slice(1); if (k && !["report", "session"].includes(k)) ivLastPage = k; });
 
 const CHANGELOG = [
+  ["27.0", "2027-01-01", ["Four places on every screen: Today, Practise, Courses and You, with one search for everything.", "Today shows how long your practice takes, each step with a short explanation, your streak, what is due, and the conversation you did not finish.", "Your level, stages and progress bars show only what is real. Nothing looks measured before you take the level test.", "All stages are open everywhere. The order is a suggestion.", "Settings are split into Preferences, Voice and mic, and Data and sign-in. Fault-finding tools are in Diagnostics.", "An unfinished conversation is kept when you start another one.", "Long pages load a part at a time. Listen buttons say what they will play.", "UAE teacher requirements checked again, each with its source and date."]],
   ["26.7", "2026-12-13", ["No more waiting for sound. If the natural voice for a new sentence isn't ready within about 3 seconds, the iPhone's voice reads it straight away, and the natural voice keeps being prepared in the background, so the next tap usually plays it. Recorded sentences still play the natural voice instantly."]],
   ["26.6", "2026-12-13", ["Listen buttons never play the robotic phone voice. The Pronunciation test showed the Claude app gives FluentMind only the iPhone's basic voices (no Zoe Premium), so every listen button now plays a recorded clip or the natural voice made on the phone. If that voice needs time, a countdown shows and it plays by itself; if it can't play, a clear message says why.", "American and British in the Pronunciation test now use the natural voices Kokoro Heart (American) and Kokoro Emma (British).", "The wait bar's \"iPhone voice now\" button is now Cancel.", "Your saved word (intuition) and its explanations are recorded in the same natural voice, so Hear it plays at once."]],
   ["26.5", "2026-12-13", ["New Pronunciation test at the top of Settings: plays six test phrases through the same voice code as every word button, shows which provider and voice really played (and the accent and any error), lists every voice the iPhone gives FluentMind, and saves the results so Claude can read them. Voices themselves are unchanged."]],
@@ -7921,7 +7936,7 @@ ROUTES.checklist = view => {
 /* ---------- What's new ---------- */
 ROUTES.whatsnew = view => {
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "What's new"), h("h1", null, "FluentMind " + APP_VERSION), h("p", { class: "muted" }, "Updates arrive at the same link. Your progress is kept in your account, so you never start over.")));
-  view.append(h("div", { class: "stack" }, CHANGELOG.map(([v, d, items]) => h("div", { class: "panel stack", style: { gap: "6px" } }, h("div", { class: "row between" }, h("b", null, "Version " + v), h("span", { class: "small muted" }, d)), h("ul", { style: { margin: 0, paddingLeft: "20px" } }, items.map(x => h("li", null, x)))))));
+  view.append(h("p", { class: "small muted" }, "Notes before 26.8 are about the older FluentMind inside Claude. Some voice and microphone details in them no longer apply."), showMore(h("div", { class: "stack" }), CHANGELOG, ([v, d, items]) => h("div", { class: "panel stack", style: { gap: "6px" } }, h("div", { class: "row between" }, h("b", null, "Version " + v), h("span", { class: "small muted" }, d)), h("ul", { style: { margin: 0, paddingLeft: "20px" } }, items.map(x => h("li", null, x)))), 4, 6));
 };
 
 /* ---------- Settings, navigation and Today ---------- */
@@ -8266,8 +8281,7 @@ ROUTES.challenges = view => {
   const box = h("div", { class: "panel stack" }, h("h3", null, "Practice by activity"), ps.length ? h("div", { class: "prow-list flat" }, ps.map(([it, s]) => h("button", { class: "prow", type: "button", onclick: () => PracticeTask(it.id) }, pIcon(it.ic), h("span", null, h("b", null, it.t), h("span", { class: "pd" }, pCat(it.cat).n)), h("span", { class: "pm" }, `${s.n}×` + (s.best != null ? ` · best ${Math.round(s.best * 10) / 10}` : ""))))) : h("p", { class: "small muted", style: { margin: 0 } }, "Your practice history will show here, activity by activity."));
   (kids[1] || kids[0])?.after(box); keep.add(box);
   const rest = [...view.children].filter(k => !keep.has(k)); if (!rest.length) return;
-  const det = h("details", { class: "panel flat fold" }, h("summary", { style: { cursor: "pointer", fontWeight: 600 } }, "More: goals, skills, bests and badges"));
-  rest.forEach(k => det.append(k)); view.append(det);
+  rest.forEach(k => k.remove()); view.append(lazyDetails("More: goals, skills, bests and badges", () => rest, { cls: "panel flat fold" }));
 }; }
 { const full = ROUTES.talk; ROUTES.talk = view => { full(view);
   view.querySelectorAll(":scope > p.small.muted").forEach(p => p.remove());
@@ -8309,7 +8323,7 @@ function pageOf(id) {
   if (PAGES[id]) return PAGES[id];
   const h1 = $("#main h1")?.textContent || "FluentMind";
   if (id.startsWith("ivbank-")) return { up: "interview" }; if (id.startsWith("iv-")) return { up: "interview" };
-  if (id.startsWith("rl-")) return { up: "reallife" }; if (id.startsWith("school-")) return { up: "school" };
+  if (id.startsWith("rl-S")) return { up: "school" }; if (id.startsWith("rl-")) return { up: "reallife" }; if (id.startsWith("school-")) return { up: "school" };
   if (id.startsWith("mb-")) return { up: "math" }; if (id === "a-math") return { up: "maths" }; if (id.startsWith("a-")) return { up: "academies" };
   return { t: h1, up: "today" };
 }
@@ -8448,7 +8462,7 @@ ROUTES.today = view => {
   const p = S.profile, hr = new Date().getHours(), name = (p.name || "").trim(), st = Daily.st, n = Daily.count(), total = DAILY.length, all = n === total, nx = Daily.next(), due = dueErrors().length + dueWords().length, doneMin = dailyMin(DAILY.filter(x => st.done[x.k]));
   p.seenVersion = APP_VERSION;
   view.classList.add("shome");
-  view.append(h("div", null, h("h1", null, `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${name ? ", " + name : ""}`), h("p", { class: "muted", style: { margin: "2px 0 0" } }, new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))));
+  view.append(h("div", null, h("h1", null, "Today"), h("p", { class: "muted", style: { margin: "2px 0 0" } }, `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${name ? ", " + name : ""}. ` + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))));
   if (!AI.ok && AI.checked) view.append(aiMissing());
   const su = setupLeft();
   if (su) view.append(h("section", { class: "setup", "aria-label": "Set up" }, h("span", { style: { minWidth: 0 } }, h("b", null, su.n ? `Finish your level test: ${su.n} of ${PLACEMENT.length} parts done` : su.guess ? `Your level is not measured yet` : "Find your level first"),
@@ -8500,7 +8514,7 @@ ROUTES.map = view => {
   view.append(h("div", null, h("h1", null, "Courses"), h("p", { class: "muted" }, "Learn step by step. Every stage, part and lesson is open; the order is only a suggestion.")));
   view.append(sec("Your English"), rowList(pageRow("study"),
     prow({ href: pr ? "#path" : "#start", ic: "path", t: "My path", d: !pr ? "Find your level first, then get a path to " + (Level.st.target || "C1") : pi < 0 ? "Every part is done" : `Part ${pi + 1} of ${plan.length}: ${plan[pi].focus}` }),
-    prow({ href: "#school", ic: "board", t: "School English", d: `8 stages, all open · ${done} mastered · you are at stage ${cur.id}` }), pageRow("visual")));
+    prow({ href: "#school", ic: "board", t: "School English", d: `8 stages, all open · ${done} mastered · ${Object.keys(School.stage(cur.id).sits || {}).length || done ? "you are at" : "start with"} stage ${cur.id}` }), pageRow("visual")));
   view.append(sec("Your subject, in English"), rowList(pageRow("maths"), pageRow("academies")));
 };
 ROUTES.maths = view => {
@@ -8650,10 +8664,10 @@ h1[tabindex="-1"]:focus{outline:none}
 .dt b{display:block;font-weight:650;line-height:1.3}.dt span{display:block;font-size:.86rem;line-height:1.35;color:#ffe3e6}.dm{font-size:.84rem;color:#ffe3e6;white-space:nowrap}
 .btn.dgo{width:100%;min-height:58px;font-size:1.1rem;font-weight:700;background:#fff;color:#a01b2d;border-color:#fff;border-radius:16px}
 .btn.dnada{width:100%;min-height:58px;font-size:1.08rem;font-weight:700;border-radius:16px;border:1.5px solid var(--chalk);color:var(--chalk-text)}
-.dtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dtile{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);color:inherit;text-decoration:none}
 .dtile:hover,.mcard:hover{border-color:var(--chalk)}
-.dtile .week{gap:3px}
+.dtile .week{gap:2px}.dtile .week i{width:auto;flex:1;background:var(--bg2);font-size:.7rem}.dtile .week i.on{background:var(--chalk)}
 .ystats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .ystats>div{background:var(--surface);padding:12px 8px;text-align:center}.ystats b{display:block;font-size:1.3rem}.ystats span{font-size:.8rem;color:var(--fg3);line-height:1.25;display:block}
 .mcard{color:inherit;text-decoration:none}.mcard p,.mcard ul{margin:0}.mcard ul{padding-left:20px;color:var(--fg2)}.mcard h2{font-size:1.15rem}
@@ -8661,10 +8675,11 @@ h1[tabindex="-1"]:focus{outline:none}
 .lvnow{display:flex;align-items:center;gap:16px}.lvbig{font-size:1.9rem;color:var(--chalk-text);min-width:64px;text-align:center}.lvbig.none{color:var(--fg3)}
 .lvtrack.none{background:none;border:1.5px dashed var(--line)}.lvtrack.chosen .fill{opacity:.45}
 .settabs{display:flex;gap:6px;flex-wrap:wrap}
-.settabs a{padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg2);font-weight:600;font-size:.92rem;text-decoration:none}
+.settabs a{display:flex;align-items:center;padding:8px 13px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg2);font-weight:600;font-size:.92rem;text-decoration:none}
 .settabs a[aria-current="page"]{background:var(--chalk);border-color:var(--chalk);color:#fff}
 .composer.dock .livebox.empty-live{display:none}
 .review-card .btn{white-space:normal;height:auto}
+@media (max-width:480px){.settabs{gap:4px}.settabs a{padding:8px 10px;font-size:.84rem;letter-spacing:-.01em}}
 @media (max-width:899px){.dbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6}}
 .dbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:var(--chalk-soft)}
 .dbar b{display:block}.dbar .btn{flex:none}
