@@ -133,9 +133,9 @@ function dressPage(id) {
   const bar = $(".topbar"); bar.querySelector(".back")?.remove(); bar.querySelector(".ptitle")?.remove();
   const deep = !ROOTS.includes(id); bar.classList.toggle("deep", deep);
   if (deep) { const up = P.up || "today", name = id === "search" && lastPage && lastPage !== "search" ? null : PAGES[up]?.t || "Back";
-    bar.prepend(h("a", { class: "back", href: "#" + up, "aria-label": "Back to " + (PAGES[up]?.t || "the previous page") }, icon("arrow"), PAGES[up]?.t || name)); }
+    bar.prepend(h("a", { class: "back", href: "#" + up, "aria-label": "Back to " + (PAGES[up]?.t || "the previous page") }, icon("arrow"), h("span", null, PAGES[up]?.t || name))); }
   const pt = h("span", { class: "ptitle", "aria-hidden": "true" }, id === "today" ? "" : t); bar.querySelector(".spacer").after(pt);
-  dressPage.io?.disconnect(); dressPage.io = new IntersectionObserver(([e]) => pt.classList.toggle("on", !e.isIntersecting), { rootMargin: "-56px 0px 0px 0px" }); dressPage.io.observe(h1);
+  dressPage.io?.disconnect(); dressPage.io = new IntersectionObserver(([e]) => { pt.classList.toggle("on", !e.isIntersecting); bar.classList.toggle("scrolled", !e.isIntersecting); }, { rootMargin: "-56px 0px 0px 0px" }); dressPage.io.observe(h1);
   if (lastPage && lastPage !== id && !view.contains(document.activeElement)) h1.focus({ preventScroll: true });
   lastPage = id;
 }
@@ -354,7 +354,7 @@ h1[tabindex="-1"]:focus{outline:none}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 4px;color:var(--chalk-text);font-weight:600;text-decoration:none;border-radius:12px;white-space:nowrap}
 .back svg{width:20px;height:20px;transform:rotate(180deg)}
 .ptitle{font-weight:650;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;transition:opacity .15s}
-.ptitle.on{opacity:1}
+.ptitle.on{opacity:1}@media (max-width:480px){.topbar.scrolled .back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.topbar.scrolled .back{padding-right:10px}}
 .topbar .spacer{flex:0 0 0}.topbar .ptitle{flex:1;text-align:center}
 .iconbtn{min-width:44px;min-height:44px}
 .view>div:first-child>h1,.view>h1{padding-top:4px}

@@ -24,4 +24,4 @@ A personal English speaking coach that runs as its own web app (add it to the iP
 No keys or personal data are stored in this repository.
 
 ## Home screen
-`src/home.js` holds the simple home (today's five-step practice, Talk with Nada, More). After changing it run `python3 tools/home.py`, which puts it into `public/index.html`.
+`src/home.js` holds the app shell: the four sections (Today, Practise, Courses, You), search, and the settings pages. After changing it run `python3 tools/home.py`, which puts it into `public/index.html`. `public/index.html` is the source of truth for everything else: edit it directly.

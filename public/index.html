@@ -13,7 +13,7 @@
   --chalk:#d0263a; --chalk-ink:#ffffff; --chalk-text:#b91c2c; --chalk-soft:#fef2f2;
   --board:#9b1c2c; --board-fg:#fff1f2;
   --rec:#e63946; --rec-soft:#fef2f2; --red:#e63946; --red-soft:#fef2f2; --red-text:#c62834;
-  --good:#15803d; --good-soft:#e7f6ec; --warn:#b45309; --warn-soft:#fdf2e2; --bad:#c62834;
+  --good:#14713a; --good-soft:#e7f6ec; --warn:#b45309; --warn-soft:#fdf2e2; --bad:#c62834;
   --sky:#9b1c2c; --sky-soft:#fde8ea;
   --glow:208,38,58; --hero-muted:#f8c9ce; --hero-soft:#fde4e7;
   --shadow:0 1px 2px rgba(24,24,27,.05),0 4px 16px rgba(24,24,27,.05);
@@ -147,7 +147,7 @@ button.chip:hover{border-color:var(--fg3);color:var(--fg)}
 .pill.good{background:var(--good-soft);color:var(--good)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.chalk{background:var(--chalk-soft);color:var(--chalk-text)}
-.pill.rec{background:var(--rec-soft);color:var(--rec)}
+.pill.rec{background:var(--rec-soft);color:var(--red-text)}
 .pill.sky{background:var(--sky-soft);color:var(--sky)}
 .field{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:1rem}
 .field:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px var(--sky-soft)}
@@ -390,7 +390,7 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.5}
 .toasts{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,420px);pointer-events:none}
 @media (min-width:900px){.toasts{bottom:28px}}
 .toast{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--board);color:var(--board-fg);box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:.92rem;animation:rise .3s var(--ease);width:100%}
-.toast svg{color:#9cc0ff}
+.toast svg{color:#ffd9dd}
 .sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(5,12,10,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .sheet{background:var(--surface);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px max(20px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;animation:up .3s var(--ease)}
@@ -467,7 +467,9 @@ body{font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
 .week i{color:var(--fg3)!important}.week i.on{color:#fff!important}.hero .week i{color:var(--hero-muted)!important}
 .lazybody:not(:empty){padding-top:8px}
 .focusbar .title h1{font-size:1.05rem;line-height:1.25}.focusbar .back{border:0;background:none;font:inherit;font-weight:600}
-.view a:not([class]){color:var(--chalk-text)}
+.ex.sess .k{overflow-wrap:anywhere;letter-spacing:0;text-transform:none}
+.ex.sess{grid-template-columns:112px minmax(0,1fr)}
+:where(.view a:not([class]),.view a.small){color:var(--chalk-text)}
 .field:focus{border-color:var(--chalk);box-shadow:0 0 0 3px rgba(var(--glow),.15);outline:none}
 .navlink{position:relative}
 .navlink[aria-current="page"]{background:var(--chalk-soft);color:var(--chalk-text);font-weight:600}
@@ -498,7 +500,7 @@ body{font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
 .ai-tile{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--chalk-soft);color:var(--chalk-text);flex:none}
 
 /* ---- Visual Everyday English ---- */
-.vstage{position:relative;width:100%;aspect-ratio:16/10;border-radius:var(--r);overflow:hidden;background:#eef3fb;border:1px solid var(--line)}
+.vstage{position:relative;width:100%;aspect-ratio:16/10;border-radius:var(--r);overflow:hidden;background:#f7f3f3;border:1px solid var(--line)}
 .vstage svg.va{display:block;width:100%;height:100%}
 .vstage img{width:100%;height:100%;object-fit:cover;display:block}
 .vstage .vtag{position:absolute;left:8px;bottom:8px;font-size:.68rem;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.85);color:#475569;font-weight:600;letter-spacing:.02em}
@@ -711,7 +713,7 @@ a.sstage:hover{background:var(--surface)}
 .snode{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:1.05rem;border:2px solid var(--line);background:var(--surface);color:var(--fg2);position:relative;z-index:1}
 .snode .i{width:20px;height:20px}
 .snode.done{background:#d0263a;border-color:#d0263a;color:#fff}
-.snode.current{border-color:#d0263a;color:#d0263a;box-shadow:0 0 0 5px color-mix(in srgb,#d0263a 16%,transparent)}
+.snode.current{border-color:var(--chalk);color:var(--chalk-text);box-shadow:0 0 0 5px color-mix(in srgb,#d0263a 16%,transparent)}
 .sbody{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .sbody b{font-size:1.05rem}
 .sdots{display:flex;gap:6px}.sdots i{flex:1;height:8px;border-radius:99px;background:var(--line)}.sdots i.done{background:#d0263a}.sdots i.current{background:color-mix(in srgb,#d0263a 40%,var(--line))}
@@ -784,7 +786,7 @@ details.phelp[open]>summary::before{content:"– "}
 .palt{display:grid;gap:8px}
 .palt>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.92rem;padding-top:8px;border-top:1px solid var(--line2)}
 .palt s{color:var(--fg3)}
-.tab[aria-current="page"]{color:var(--chalk)}
+.tab[aria-current="page"]{color:var(--chalk-text)}
 .btn.primary{background:var(--chalk);border-color:var(--chalk);color:#fff}
 </style>
 <div class="splash" id="splash" aria-hidden="true"><div class="splash-in"><span class="brand-mark splash-mark"><span></span></span><b>FluentMind</b><small>Think naturally. Speak confidently.</small><i class="splash-bar"><i></i></i></div></div>
@@ -1256,7 +1258,7 @@ const Voice = {
       try { vlog("speak: Claude voice · \"" + text.slice(0, 24) + "…\""); await this.tts.speak(text, { voice: opts.voice || S.profile.settings.voice || "buttery", rate: clamp(rate, 0.7, 1.5), language: "en" }); rt0.play = "played"; return true; }
       catch (e) { const c = (e && e.code) || "unknown"; rt0.play = "failed"; rt0.error = c; vlog("Claude voice failed: " + c + (e && e.message ? " (" + e.message + ")" : "")); this.lastVoiceError = "Spoken reply: " + c;
         if (c === "no_gesture") throw e; if (c === "stopped") return false;
-        if (c === "not_granted") { toast("Reading aloud is turned off for this page. Turn it on in Settings › Voice check › Open permissions.", "speaker"); return false; }
+        if (c === "not_granted") { toast("Reading aloud is turned off for this page. Allow sound for this site in your browser's settings.", "speaker"); return false; }
         if (c === "busy" || c === "rate_limited") { toast(c === "busy" ? "Nada can't speak while the microphone is on." : "Nada's voice is busy. Tap Replay in a moment.", "speaker"); return false; }
         /* unavailable / upstream_error: read it with this computer's own voice instead of staying silent */
         if (!this.synth && !(typeof NaturalVoice !== "undefined" && NaturalVoice.ready)) { noSound(c); return false; } opts = Object.assign({}, opts, { noClaude: true }); }
@@ -1338,7 +1340,7 @@ const Voice = {
    and the composer switches to typing / keyboard dictation. */
 /* never fail silently: one clear message (at most every 8 s) when no sound could be played */
 let _noSoundAt = 0;
-function noSound(code) { if (Date.now() - _noSoundAt < 8000) return; _noSoundAt = Date.now(); toast("No sound played (" + (code || "unknown") + "). Check the volume, then open Settings › Voice check.", "speaker"); }
+function noSound(code) { if (Date.now() - _noSoundAt < 8000) return; _noSoundAt = Date.now(); toast("No sound played (" + (code || "unknown") + "). Check the volume, then open Settings › Voice and mic.", "speaker"); }
 function browserName() { const u = navigator.userAgent; return /Edg\//.test(u) ? "Edge" : /Claude/i.test(u) ? "Claude app" : /OPR\//.test(u) ? "Opera" : /Firefox\//.test(u) ? "Firefox" : /Chrome\//.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : "browser"; }
 function webSpeechDictation() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
@@ -3739,7 +3741,7 @@ const Journey = {
   estimate() {
     const v = Level.overall(); const n = LSKILLS.reduce((p, [k]) => p + Level.count(k), 0);
     if (v == null) return { value: null, label: "Not assessed yet", n: 0 };
-    return { value: v, label: lvLabel(v) + (Level.assessed() ? "" : " (provisional)"), n, provisional: !Level.assessed() };
+    return { value: v, label: lvLabel(v) + (Level.assessed() ? "" : " (not measured)"), n, provisional: !Level.assessed() };
   },
   practiced(k) { const d = S.profile.days[k]; return !!d && ((d.words || 0) >= 30 || (d.sec || 0) >= 180); },
   streak() {
@@ -4622,7 +4624,7 @@ ROUTES.notebook = view => {
     const xs = items.filter(e => filter === "over" ? (e.box || 0) >= 5 : filter === "due" ? (e.box || 0) < 5 && (e.due || 0) <= now : (e.box || 0) < 5);
     list.replaceChildren(); if (!xs.length) return list.append(h("p", { class: "muted" }, filter === "over" ? "Mistakes you overcome will appear here." : filter === "due" ? "Nothing is due right now." : "Nothing here right now."));
     showMore(list, xs, e => h("div", { class: "nb-item" },
-      h("div", { class: "row between" }, h("span", { class: "row", style: { gap: "6px" } }, h("span", { class: "pill" }, e.category), e.count > 1 ? h("span", { class: "pill rec" }, `said ${e.count} times`) : "", (e.box || 0) >= 5 ? h("span", { class: "pill good" }, "Overcome") : h("span", { class: "pill" }, `step ${e.box || 0} of 5`)), h("span", { class: "row", style: { gap: "4px" } }, h("button", { class: "linkbtn", type: "button", "aria-label": "Edit", onclick: () => editMistake(e) }, "Edit"), h("button", { class: "linkbtn", type: "button", "aria-label": "Delete", onclick: () => { S.errors.items = S.errors.items.filter(x => x.id !== e.id); Store.save("errors"); route(); } }, icon("trash")))),
+      h("div", { class: "row between" }, h("span", { class: "row", style: { gap: "6px" } }, h("span", { class: "pill" }, e.category), e.count > 1 ? h("span", { class: "pill rec" }, `said ${e.count} times`) : "", (e.box || 0) >= 5 ? h("span", { class: "pill good" }, "Overcome") : h("span", { class: "pill" }, `step ${e.box || 0} of 5`)), h("span", { class: "row", style: { gap: "4px" } }, h("button", { class: "linkbtn", type: "button", "aria-label": "Edit: " + e.corrected, onclick: () => editMistake(e) }, "Edit"), h("button", { class: "linkbtn", type: "button", "aria-label": "Delete: " + e.corrected, onclick: () => { S.errors.items = S.errors.items.filter(x => x.id !== e.id); Store.save("errors"); route(); } }, icon("trash")))),
       h("div", { class: "o" }, e.original), h("div", { class: "c" }, e.corrected), e.natural && norm(e.natural) !== norm(e.corrected) ? h("div", { class: "n" }, e.natural) : "", e.explanation ? h("div", { class: "x" }, e.explanation) : "", e.remember ? h("div", { class: "r" }, h("b", null, "Remember: "), e.remember) : ""), 20);
   }
   draw();
@@ -4666,8 +4668,8 @@ ROUTES.journey = view => {
   const tgt = lvIdx(Level.st.target) ?? 8;
   view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Your journey"), h("h1", null, est.value == null ? `Towards ${Level.st.target || "C1"}` : `From ${est.label} towards ${Level.st.target || "C1"}`)));
   const stops = LV_MAIN; const pos = est.value == null ? null : clamp(est.value, 0, 10) / 2;
-  const track = h("div", { class: "track" }, h("div", { class: "line" }, h("i", { style: { width: ((pos ?? 0) / 5 * 100) + "%" } })), h("div", { class: "stops" }, stops.map((s, i) => h("span", { class: pos != null && i <= pos ? "reached" : "" }, s))), pos != null ? h("div", { class: "marker", style: { left: `calc(6px + (100% - 12px) * ${pos / 5})` } }, h("b", null, "You"), h("i")) : "");
-  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("div", null, h("div", { style: { fontFamily: "var(--f-display)", fontSize: "1.6rem", fontWeight: 700 } }, est.value == null ? "Not estimated yet" : est.label + (est.provisional ? " (provisional)" : "")), h("p", { class: "small muted" }, est.value == null ? "Take the placement or choose a provisional level. Your sessions then refine each skill." : est.provisional ? "This is the level you chose. Real evidence from tests and sessions will replace it." : "AI estimate: the median of your skill levels, each based on several pieces of evidence. Not an official CEFR result.")), h("div", { class: "row" }, h("span", { class: "pill chalk" }, "Goal: " + LV[tgt]), h("a", { class: "btn sm", href: "#level" }, "Every skill"))), track));
+  const track = h("div", { class: "track" }, h("div", { class: "line" }, h("i", { style: { width: ((pos ?? 0) / 5 * 100) + "%" } })), h("div", { class: "stops" }, stops.map((s, i) => h("span", { class: pos != null && i <= pos ? "reached" : "" }, s))), pos != null ? h("div", { class: "marker", style: { left: `calc(6px + (100% - 12px) * ${pos / 5})` } }, h("b", null, est.provisional ? "Chosen" : "You"), h("i")) : "");
+  view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("div", null, h("div", { style: { fontFamily: "var(--f-display)", fontSize: "1.6rem", fontWeight: 700 } }, est.value == null ? "Not estimated yet" : est.label), h("p", { class: "small muted" }, est.value == null ? "Take the placement or choose a provisional level. Your sessions then refine each skill." : est.provisional ? "This is the level you chose. Real evidence from tests and sessions will replace it." : "AI estimate: the median of your skill levels, each based on several pieces of evidence. Not an official CEFR result.")), h("div", { class: "row" }, h("span", { class: "pill chalk" }, "Goal: " + LV[tgt]), h("a", { class: "btn sm", href: "#level" }, "Every skill"))), track));
   view.append(tracksPanel(), goalsPanel());
   const byG = {}; S.sessions.items.forEach(x => { if (x.grade) byG[x.grade] = (byG[x.grade] || 0) + 1; });
   if (Object.keys(byG).length) view.append(h("div", { class: "panel stack" }, h("h3", null, "Practice by grade"), h("div", { class: "row" }, GRADES.map(g => h("span", { class: "pill" + (byG[g.n] ? " chalk" : "") }, `Grade ${g.n}: ${byG[g.n] || 0}`)))));
@@ -4703,7 +4705,7 @@ ROUTES.journey = view => {
   view.append(h("div", { class: "section-h" }, h("h2", null, "Badges"), h("span", { class: "small muted" }, Object.keys(S.profile.badges).length + " of " + BADGES.length)));
   view.append(h("div", { class: "badges" }, BADGES.map(bd => { const got = S.profile.badges[bd.id]; return h("div", { class: "badge" + (got ? "" : " locked") }, h("span", { class: "bi" }, icon(got ? bd.icon : "lock")), h("b", null, bd.name), h("span", null, got ? "Earned " + got : bd.d)); })));
   const recent = S.sessions.items.slice(-8).reverse().filter(s => s.kind !== "review");
-  if (recent.length) view.append(h("div", { class: "panel" }, h("h3", { style: { marginBottom: "6px" } }, "Recent sessions"), recent.map(s => h("div", { class: "ex" }, h("span", { class: "k" }, KIND_LABEL[s.kind] || s.kind), h("span", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", { style: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, s.title || ""), h("span", { class: "mono small muted", style: { whiteSpace: "nowrap" } }, (s.scores ? overall(s.scores).toFixed(1) + " · " : "") + s.words + " words"))))));
+  if (recent.length) view.append(h("div", { class: "panel" }, h("h3", { style: { marginBottom: "6px" } }, "Recent sessions"), recent.map(s => h("div", { class: "ex sess" }, h("span", { class: "k" }, KIND_LABEL[s.kind] || s.kind), h("span", { class: "row between", style: { flexWrap: "nowrap" } }, h("span", { style: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, s.title || ""), h("span", { class: "mono small muted", style: { whiteSpace: "nowrap" } }, (s.scores ? overall(s.scores).toFixed(1) + " · " : "") + s.words + " words"))))));
 };
 
 /* ============ Preferences ============ */
@@ -5249,7 +5251,7 @@ function Scenario({ role = "student", area = null, strategy = null } = {}) {
       body.replaceChildren(h("div", { class: "prompt-card" }, h("div", { class: "row between" }, h("span", { class: "eyebrow" }, String(sc.setting || "")), h("span", { class: "pill chalk" }, `${R.name} · level ${lv}`)), h("div", { class: "q", style: { fontSize: "1.25rem" } }, String(sc.title || "")), h("p", null, String(sc.situation || "")), h("p", { class: "hint" }, "Respond as you really would. There's no hint about the 'right' answer until you've responded.")));
       const list = h("div", { class: "convo", "aria-live": "polite" }); body.append(list);
       const who = sc.who?.name ? `${sc.who.name}${sc.who.role ? " (" + sc.who.role + ")" : ""}` : R.name;
-      const bubble = (role, text) => { const me = role === "user"; const tools = h("div", { class: "tools" }); if (!me && Voice.canSpeak) tools.append(h("button", { type: "button", onclick: () => Voice.speak(text, { voice: R.voice }).catch(() => {}) }, icon("replay"), "Replay")); list.append(h("div", { class: "msg " + (me ? "me" : "ai") }, h("div", { class: "who" }, me ? "You" : who, me ? "" : tools), h("div", { class: "bubble" }, text))); };
+      const bubble = (role, text) => { const me = role === "user"; const tools = h("div", { class: "tools" }); if (!me && Voice.canSpeak) tools.append(h("button", { type: "button", "aria-label": sayWhat(text, "Replay"), onclick: () => Voice.speak(text, { voice: R.voice }).catch(() => {}) }, icon("replay"), "Replay")); list.append(h("div", { class: "msg " + (me ? "me" : "ai") }, h("div", { class: "who" }, me ? "You" : who, me ? "" : tools), h("div", { class: "bubble" }, text))); };
       const say = (text, vs) => { turns.push({ role: "assistant", content: text }); bubble("assistant", text); if (vs) Promise.resolve(vs.end(text)).catch(() => {}); else if (S.profile.settings.autoSpeak && Voice.canSpeak) Voice.speak(text, { voice: R.voice }).catch(() => {}); };
       const starters = h("button", { class: "btn ghost sm", type: "button" }, icon("help"), "Help me start");
       const finish = h("button", { class: "btn sm", type: "button" }, icon("check"), "Finish & evaluate");
@@ -6481,7 +6483,7 @@ function openSituation(id, diff) {
       const turns = []; const met = { words: 0, durationSec: 0, pauses: 0, lat: [], typed: false };
       body.replaceChildren(h("div", { class: "panel flat row between" }, h("span", null, h("b", null, "Goal: "), String(P.yourGoal || s.t)), h("span", { class: "pill chalk" }, RL_DIFF[d].n)));
       const list = h("div", { class: "convo", "aria-live": "polite" }); body.append(list);
-      const bubble = (role, text) => { const me = role === "user"; const tools = h("div", { class: "tools" }); if (!me && Voice.canSpeak) tools.append(h("button", { type: "button", onclick: () => Voice.speak(text, { voice }).catch(() => {}) }, icon("replay"), "Replay")); list.append(h("div", { class: "msg " + (me ? "me" : "ai") }, h("div", { class: "who" }, me ? "You" : who, me ? "" : tools), h("div", { class: "bubble" }, text))); };
+      const bubble = (role, text) => { const me = role === "user"; const tools = h("div", { class: "tools" }); if (!me && Voice.canSpeak) tools.append(h("button", { type: "button", "aria-label": sayWhat(text, "Replay"), onclick: () => Voice.speak(text, { voice }).catch(() => {}) }, icon("replay"), "Replay")); list.append(h("div", { class: "msg " + (me ? "me" : "ai") }, h("div", { class: "who" }, me ? "You" : who, me ? "" : tools), h("div", { class: "bubble" }, text))); };
       const vOpts = () => ({ voice, rate: d === 1 ? 0.9 : d === 3 ? 1.08 : 1 });
       const speak = (text, vs) => { turns.push({ role: "assistant", content: text }); bubble("assistant", text); if (vs) Promise.resolve(vs.end(text)).catch(() => {}); else if (S.profile.settings.autoSpeak && Voice.canSpeak) Voice.speak(text, vOpts()).catch(() => {}); };
       const helpBtn = h("button", { class: "btn ghost sm", type: "button" }, icon("help"), "Help me reply");
@@ -6919,7 +6921,7 @@ ROUTES.school = view => {
   view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${SCHOOL_STAGES.length} stages mastered`), h("span", { class: "small muted" }, Math.round(School.overall() * 100) + "% of the journey")),
     h("div", { class: "bar" }, h("i", { style: { width: (School.overall() * 100) + "%" } })),
     h("p", { class: "small" }, h("b", null, "Next: "), `Stage ${cur.id}, ${cur.short}. ${School.nextStep(cur.id)[1]}.`),
-    h("div", { class: "row" }, h("a", { class: "btn primary", href: "#school-" + cur.id }, icon("play"), School.passed(cur.id) ? "Review the final stage" : (School.progress(cur.id) > 0 ? "Continue stage " : "Start stage ") + cur.id), h("a", { class: "btn", href: "#study" }, icon("sun"), "Start today's study"))));
+    h("div", { class: "row" }, h("a", { class: "btn primary", href: "#school-" + cur.id }, icon("play"), School.passed(cur.id) ? "Review the final stage" : (School.progress(cur.id) > 0 ? "Continue stage " : "Start stage ") + cur.id), h("a", { class: "btn", href: "#study" }, icon("sun"), "Guided lesson"))));
   view.append(h("div", { class: "spath" }, SCHOOL_STAGES.map(st => {
     const s = School.status(st.id), p = School.progress(st.id);
     const inner = [h("span", { class: "snode " + s, "aria-hidden": "true" }, s === "done" ? icon("check") : String(st.id)),
@@ -7039,7 +7041,7 @@ function ListenWrite(n) {
   const st = SCHOOL_STAGES[n - 1]; const items = shuffle([...st.patterns.map(plain), ...st.quiz.map(q => q.o[q.a])]).filter(t => t.length < 120).slice(0, 4);
   launchFocus("Listening", "Stage " + n + ": " + st.short, view => {
     const box = h("div", { class: "stack" }); view.append(box);
-    if (!Voice.canSpeak) { box.append(h("div", { class: "notice" }, icon("help"), h("span", null, "This device can't play speech here, so the listening activity isn't available. Open Settings › Voice check."))); return; }
+    if (!Voice.canSpeak) { box.append(h("div", { class: "notice" }, icon("help"), h("span", null, "This device can't play speech here, so the listening activity isn't available. Open Settings › Voice and mic."))); return; }
     let i = 0, ok = 0;
     const next = () => {
       if (i >= items.length) { const g = School.stage(n); g.listen = Math.max(g.listen || 0, ok); School.save(); studyMark("listen"); box.replaceChildren(); return scDone(box, `${ok} of ${items.length} understood`, "Listening to whole sentences, not single words, trains your ear for real conversations.", n); }
@@ -7175,7 +7177,7 @@ function StageVocab(n) {
 ROUTES.study = view => {
   _studyOn = true; const d = studyDay(); const steps = studyPlan(); const cur = School.current(); const done = steps.filter(s => d.done[s.k]).length;
   setCleanup(() => {});
-  view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Today's lesson · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })), h("h1", null, done >= steps.length ? "Today's lesson is done. Well done!" : "Your lesson for today"),
+  view.append(h("div", { style: { paddingTop: "8px" } }, h("span", { class: "eyebrow" }, "Guided lesson · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })), h("h1", null, done >= steps.length ? "Today's lesson is done. Well done!" : "Your lesson for today"),
     h("p", { class: "muted" }, `One lesson a day, about ${S.profile.settings.minutes || 30} minutes: the next part of your path, your due reviews, and School English stage ${cur.id} (${cur.short}). The order is a suggestion: open any step, skip or repeat it.`)));
   view.append(h("div", { class: "panel stack" }, h("div", { class: "row between" }, h("b", null, `${done} of ${steps.length} steps done`), h("a", { class: "small", href: "#school-" + cur.id }, "Stage " + cur.id)), h("div", { class: "bar" }, h("i", { style: { width: (done / steps.length * 100) + "%" } }))));
   const nextI = steps.findIndex(s => !d.done[s.k]);
@@ -7433,7 +7435,7 @@ function IVRun({ qs, who = "panel", title, back = "interview", follow = 1 }) {
     body.append(h("div", { class: "panel flat row between" }, h("span", null, h("b", null, "Interviewer: "), "Nada, playing " + W[1]), h("span", { class: "pill chalk" }, one ? "1 question" : qs.length + " questions")));
     const list = h("div", { class: "convo", "aria-live": "polite" }); body.append(list);
     const who2 = "Nada (" + W[0] + ")";
-    const bubble = (role, text) => { const me = role === "user"; const tools = h("div", { class: "tools" }); if (!me && Voice.canSpeak) tools.append(h("button", { type: "button", onclick: () => Voice.speak(text).catch(() => {}) }, icon("replay"), "Replay")); list.append(h("div", { class: "msg " + (me ? "me" : "ai") }, h("div", { class: "who" }, me ? "You" : who2, me ? "" : tools), h("div", { class: "bubble" }, text))); };
+    const bubble = (role, text) => { const me = role === "user"; const tools = h("div", { class: "tools" }); if (!me && Voice.canSpeak) tools.append(h("button", { type: "button", "aria-label": sayWhat(text, "Replay"), onclick: () => Voice.speak(text).catch(() => {}) }, icon("replay"), "Replay")); list.append(h("div", { class: "msg " + (me ? "me" : "ai") }, h("div", { class: "who" }, me ? "You" : who2, me ? "" : tools), h("div", { class: "bubble" }, text))); };
     const say = (text, vs) => { turns.push({ role: "assistant", content: text }); bubble("assistant", text); if (vs) Promise.resolve(vs.end(text)).catch(() => {}); else if (S.profile.settings.autoSpeak && Voice.canSpeak) Voice.speak(text).catch(() => {}); };
     const curQ = () => { const said = norm(turns.filter(x => x.role === "assistant").map(x => x.content).join(" ")); let c = qs[0]; qs.forEach(q => { if (said.includes(norm(q.q).slice(0, 40))) c = q; }); return c; };
     const helpBtn = h("button", { class: "btn ghost sm", type: "button", onclick: () => ivHelpSheet(curQ()) }, icon("bulb"), "Help with this question");
@@ -8422,9 +8424,9 @@ function dressPage(id) {
   const bar = $(".topbar"); bar.querySelector(".back")?.remove(); bar.querySelector(".ptitle")?.remove();
   const deep = !ROOTS.includes(id); bar.classList.toggle("deep", deep);
   if (deep) { const up = P.up || "today", name = id === "search" && lastPage && lastPage !== "search" ? null : PAGES[up]?.t || "Back";
-    bar.prepend(h("a", { class: "back", href: "#" + up, "aria-label": "Back to " + (PAGES[up]?.t || "the previous page") }, icon("arrow"), PAGES[up]?.t || name)); }
+    bar.prepend(h("a", { class: "back", href: "#" + up, "aria-label": "Back to " + (PAGES[up]?.t || "the previous page") }, icon("arrow"), h("span", null, PAGES[up]?.t || name))); }
   const pt = h("span", { class: "ptitle", "aria-hidden": "true" }, id === "today" ? "" : t); bar.querySelector(".spacer").after(pt);
-  dressPage.io?.disconnect(); dressPage.io = new IntersectionObserver(([e]) => pt.classList.toggle("on", !e.isIntersecting), { rootMargin: "-56px 0px 0px 0px" }); dressPage.io.observe(h1);
+  dressPage.io?.disconnect(); dressPage.io = new IntersectionObserver(([e]) => { pt.classList.toggle("on", !e.isIntersecting); bar.classList.toggle("scrolled", !e.isIntersecting); }, { rootMargin: "-56px 0px 0px 0px" }); dressPage.io.observe(h1);
   if (lastPage && lastPage !== id && !view.contains(document.activeElement)) h1.focus({ preventScroll: true });
   lastPage = id;
 }
@@ -8643,7 +8645,7 @@ h1[tabindex="-1"]:focus{outline:none}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 4px;color:var(--chalk-text);font-weight:600;text-decoration:none;border-radius:12px;white-space:nowrap}
 .back svg{width:20px;height:20px;transform:rotate(180deg)}
 .ptitle{font-weight:650;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;transition:opacity .15s}
-.ptitle.on{opacity:1}
+.ptitle.on{opacity:1}@media (max-width:480px){.topbar.scrolled .back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.topbar.scrolled .back{padding-right:10px}}
 .topbar .spacer{flex:0 0 0}.topbar .ptitle{flex:1;text-align:center}
 .iconbtn{min-width:44px;min-height:44px}
 .view>div:first-child>h1,.view>h1{padding-top:4px}
